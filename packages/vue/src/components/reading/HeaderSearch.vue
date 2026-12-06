@@ -1,0 +1,206 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { Search } from 'lucide-vue-next';
+import { prepareSuggest, suggest } from '../../search/index.js';
+/*
+ * 吸頂頂列的全站檢索（combobox），放進 SiteHeader 的 search 欄。打字時下拉依名稱分組列出相符者
+ * （篇名、函題、人物稱呼、年目⋯⋯，各站自給），每組至多 limit 筆，末列「在全部文稿中檢索」是
+ * Enter 的預設；方向鍵選、Enter 或點擊進該項。Enter 由元件自行處理，輸入法選字中的 Enter
+ * （isComposing、keyCode 229）跳過；有送出鈕。沒有 JS 時是一個 GET 表單，照樣送到 action。
+ * 窄螢幕（md 以下）只露放大鏡圖示，點開才在頂列下展開輸入列。
+ * load()：第一次聚焦才呼叫，回傳 { groups, variants }（見 search/suggest.js）；名稱表不進首頁的包。
+ * full：{ label(q), to(q) }，末列文字與去處。query：檢索頁把網址上的詞傳進來預填。
+ * 參照 phenom-renwen 的 components/renwen/HeaderSearch.vue（DESIGN.md「檢索框」一列）。
+ */
+const props = withDefaults(
+  defineProps<{
+    load: () => Promise<{ groups: any[]; variants?: Record<string, string> }>;
+    full: { label: (q: string) => string; to: (q: string) => any };
+    action?: string;
+    query?: string | null;
+    placeholder?: string;
+    ariaLabel?: string;
+    limit?: number;
+  }>(),
+  { action: '', query: null, placeholder: '檢索', ariaLabel: '全站檢索', limit: 5 },
+);
+const router = useRouter();
+const value = ref('');
+watch(
+  () => props.query,
+  (q) => {
+    if (q !== null && q !== undefined) value.value = q;
+  },
+  { immediate: true },
+);
+const open = ref(false);
+const active = ref(-1);
+const mobileOpen = ref(false);
+const input = ref<HTMLInputElement>();
+const prepared = shallowRef<any>(null);
+let loading: Promise<void> | null = null;
+function ensure() {
+  if (!loading)
+    loading = props
+      .load()
+      .then((data) => {
+        prepared.value = prepareSuggest(data.groups, data.variants ?? {});
+      })
+      .catch(() => {
+        loading = null;
+      });
+}
+const options = computed(() =>
+  suggest(value.value, prepared.value ?? { variants: {}, groups: [] }, {
+    limit: props.limit,
+    full: props.full,
+  }),
+);
+const showList = computed(() => open.value && options.value.length > 0);
+const heading = (i: number) =>
+  i > 0 && options.value[i - 1].group === options.value[i].group ? '' : options.value[i].group;
+const uid = `hs-${Math.random().toString(36).slice(2, 8)}`;
+const optId = (i: number) => `${uid}-opt-${i}`;
+
+function go(opt?: any) {
+  const target = opt ?? options.value[options.value.length - 1];
+  if (!target) return;
+  open.value = false;
+  mobileOpen.value = false;
+  active.value = -1;
+  router.push(target.to);
+}
+function onInput(e: Event) {
+  value.value = (e.target as HTMLInputElement).value;
+  active.value = -1;
+  open.value = true;
+}
+function onKeydown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
+  const n = options.value.length;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    open.value = true;
+    if (n) active.value = Math.min(n - 1, active.value + 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (n) active.value = Math.max(-1, active.value - 1);
+  } else if (e.key === 'Escape') {
+    if (!showList.value) mobileOpen.value = false;
+    open.value = false;
+    active.value = -1;
+  } else if (e.key === 'Enter') {
+    // 不靠瀏覽器的隱式送出（人文來風 11-17 首頁按 Enter 沒有反應）：Enter 一律自行處理。
+    e.preventDefault();
+    value.value = (e.target as HTMLInputElement).value;
+    if (!value.value.trim()) return;
+    go(active.value >= 0 ? options.value[active.value] : undefined);
+  }
+}
+function onSubmit() {
+  if (value.value.trim()) go();
+}
+function onFocusout(e: FocusEvent) {
+  if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) open.value = false;
+}
+async function toggleMobile() {
+  mobileOpen.value = !mobileOpen.value;
+  if (mobileOpen.value) {
+    ensure();
+    await nextTick();
+    input.value?.focus();
+  } else open.value = false;
+}
+onBeforeUnmount(() => {
+  open.value = false;
+});
+</script>
+<template>
+  <div class="relative flex justify-end" @focusout="onFocusout"
+    ><button
+      type="button"
+      class="p-1.5 leading-none text-ink md:hidden"
+      aria-label="檢索"
+      :aria-expanded="mobileOpen"
+      @click="toggleMobile"
+      ><Search :size="20" :stroke-width="1.6" aria-hidden="true" /></button
+    ><form
+      :action="action || undefined"
+      method="get"
+      role="search"
+      :class="[
+        'items-center bg-surface-raised md:flex md:w-[24rem] md:max-w-full md:rounded-token-md md:border md:border-line md:focus-within:border-accent',
+        mobileOpen
+          ? 'fixed inset-x-0 top-12 z-[41] flex border-b border-line px-4 py-1 max-md:bg-paper'
+          : 'hidden',
+      ]"
+      @submit.prevent="onSubmit"
+      ><input
+        ref="input"
+        :value="value"
+        type="text"
+        name="q"
+        role="combobox"
+        :aria-label="ariaLabel"
+        aria-autocomplete="list"
+        :aria-controls="`${uid}-list`"
+        :aria-expanded="showList"
+        :aria-activedescendant="active >= 0 ? optId(active) : undefined"
+        :placeholder="placeholder"
+        enterkeyhint="search"
+        autocomplete="off"
+        class="min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-3 pr-1.5 text-token-sm text-ink outline-none placeholder:text-ink-faint"
+        @input="onInput"
+        @focus="
+          open = true;
+          ensure();
+        "
+        @keydown="onKeydown"
+      /><button
+        type="submit"
+        class="flex h-[34px] items-center gap-1 px-3 text-token-xs text-ink-muted transition-colors duration-fast hover:text-accent"
+        aria-label="檢索"
+        ><Search :size="15" :stroke-width="1.8" aria-hidden="true" /><span>檢索</span></button
+      ></form
+    ><ul
+      v-if="showList"
+      :id="`${uid}-list`"
+      role="listbox"
+      aria-label="檢索建議"
+      :class="[
+        'z-[60] m-0 max-h-[70vh] list-none overflow-auto bg-surface-raised py-1.5 shadow-token-md ring-1 ring-line-soft',
+        mobileOpen
+          ? 'fixed inset-x-0 top-[calc(3rem+46px)]'
+          : 'absolute right-0 top-[calc(100%+6px)] w-[24rem] max-w-[90vw] rounded-token-md',
+      ]"
+      ><template v-for="(o, i) in options" :key="i"
+        ><li
+          v-if="heading(i)"
+          role="presentation"
+          class="mx-3.5 mb-0.5 mt-1.5 text-token-xs tracking-[0.12em] text-ink-faint"
+          >{{ heading(i) }}</li
+        ><li
+          :id="optId(i)"
+          role="option"
+          :aria-selected="i === active"
+          :class="[
+            'flex cursor-pointer items-baseline gap-2.5 border-l-[3px] px-3.5 py-1 text-token-sm leading-normal',
+            i === active ? 'border-accent bg-accent-soft' : 'border-transparent',
+            o.full ? 'mt-1 border-t border-t-line-soft pt-2' : '',
+          ]"
+          @mousedown.prevent="go(o)"
+          @mousemove="active = i"
+          ><span
+            v-if="o.lead"
+            class="whitespace-nowrap text-token-xs tabular-nums text-ink-faint"
+            >{{ o.lead }}</span
+          ><span class="min-w-0 text-ink">{{ o.label }}</span
+          ><small class="ml-auto whitespace-nowrap text-token-xs text-ink-faint">{{
+            o.sub
+          }}</small></li
+        ></template
+      ></ul
+    ></div
+  >
+</template>

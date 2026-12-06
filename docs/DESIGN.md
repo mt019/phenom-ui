@@ -133,4 +133,4 @@
 
 mock 與實作都要真的捲動視窗（`window.scrollTo`）截圖，證明頂列吸頂；只截頁首的圖不算。2026-11-17 的 mock 頂列包在與它同高的容器裡，`sticky` 無處可吸，頁首截圖看不出來。
 
-移進共用層的部分待站主定，尚未做：`SearchField` 的 Enter 與輸入法處理、`SiteHeader` 手機頂列的圖示模式與目錄面板、檢索下拉元件。三者目前只在 phenom-renwen 站內實作，移進 ui-vue 之後各站逐站換用。
+站主 12-07 定移進共用層。ui-vue 0.5.5 起：`HeaderSearch`（頂列全站檢索與下拉分組預覽，窄螢幕收成放大鏡圖示）、`SearchBox`（頁內檢索框，組字中不送、Enter 送出、送出鈕、ⓘ 說明）、`LayeredSearchResults`（分層結果），檢索邏輯在 `@phenomcanvas/ui-vue/search`。朱家驊研究室先換用；人文來風的站內版與 `SiteHeader` 手機頂列的目錄面板尚未改接，各站逐站換用。
