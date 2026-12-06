@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
+import { Info, X } from 'lucide-vue-next';
+import HoverCard from './HoverCard.vue';
 import { percentOf, resultGroups, searchSource } from '../../search/index.js';
 /*
  * 分層檢索的結果：來源類型一組，組內依命中層次（題名、收發人、提及人物、正文、編按、典藏號）
@@ -9,6 +11,9 @@ import { percentOf, resultGroups, searchSource } from '../../search/index.js';
  * sources：全部來源（次序即結果的組序），各帶 id、label、hrefOf、contextOf、bytes（載入進度的分母）。
  * cache：createSourceCache 的回傳，由站給（模組層級，換頁回來不再載）。
  * widen：欄目範圍時頂端一行，可一鍵改在全站查（{ note, label, to }）。
+ * 結果頂端第一眼是查詢本身（站主 12-07）：人物模式為大字人名、「人物」標籤、收發與提及筆數，
+ * 稱呼只列前三個、其餘「等 N 個稱呼」點了展開；關鍵詞為「「詞」的檢索結果　共 N 筆」。兩者旁有清除鈕
+ * （事件 clear）與 ⓘ，說明只在 ⓘ 裡（插槽 info 可換掉預設說明）。personName：人物資料載到之前先顯示的名字。
  * 初版寫於 phenom-zhujiahua 的 LayeredSearch.vue。
  */
 const props = withDefaults(
@@ -26,6 +31,7 @@ const props = withDefaults(
     accept?: ((record: any) => boolean) | null;
     perLayer?: number;
     widen?: { note?: string; label: string; to: any } | null;
+    personName?: string;
     emptyLabel?: string;
   }>(),
   {
@@ -36,7 +42,8 @@ const props = withDefaults(
     accept: null,
     perLayer: 5,
     widen: null,
-    emptyLabel: '沒有找到符合的內容。',
+    personName: '',
+    emptyLabel: '可以換一個寫法或較短的詞、改用異體字折合，或改查人物的本名、字號。',
   },
 );
 const ready = shallowRef(new Map<string, any>());
@@ -83,7 +90,12 @@ const groups = computed(() => {
 const pending = computed(() =>
   chosen.value.filter((s) => !ready.value.has(s.id) && !failed.value.has(s.id)),
 );
-const percent = (s: any) => percentOf(received.value[s.id] ?? 0, s.bytes ?? 0);
+/* 等待時只畫一條細進度線（站主 12-07：不顯示「載入中、已收到 N%」字樣）；結果先到的來源先列。 */
+const progress = computed(() => {
+  const total = pending.value.reduce((n, s) => n + (s.bytes ?? 0), 0);
+  const got = pending.value.reduce((n, s) => n + (received.value[s.id] ?? 0), 0);
+  return percentOf(got, total);
+});
 const labelOf = (id: string) => props.sources.find((s) => s.id === id)?.label ?? id;
 /** 人物模式：此人的本名與其他稱呼（取自已載入來源的 persons）。 */
 const personInfo = computed(() => {
@@ -93,6 +105,8 @@ const personInfo = computed(() => {
   return null;
 });
 const total = computed(() => groups.value.reduce((n, g) => n + g.total, 0));
+/* 只列有命中的來源；全部為 0 時只顯示一行「沒有找到」與建議（站主 12-07）。 */
+const shownGroups = computed(() => groups.value.filter((g: any) => g.total > 0));
 const opened = ref(new Set<string>());
 const keyOf = (g: any, l: any) => `${g.id}:${l.layer}`;
 function toggle(key: string) {
@@ -101,49 +115,128 @@ function toggle(key: string) {
   else next.add(key);
   opened.value = next;
 }
-defineExpose({ total, personInfo });
+const emit = defineEmits<{
+  (e: 'clear'): void;
+  (e: 'outline', value: { toc: any[]; person: any }): void;
+}>();
+/* 結果的目次（來源 → 層次，各帶筆數與錨點 id），給右欄 LayeredSearchToc；人物模式另帶人物資料。 */
+const tocId = (src: string, layer?: string) => (layer ? `lsr-${src}-${layer}` : `lsr-${src}`);
+const toc = computed(() =>
+  shownGroups.value.map((g: any) => ({
+    id: tocId(g.id),
+    label: g.label,
+    count: g.total,
+    children: g.layers.map((l: any) => ({
+      id: tocId(g.id, l.layer),
+      label: l.label,
+      count: l.rows.length,
+    })),
+  })),
+);
+watch(
+  [toc, () => personInfo.value],
+  () => emit('outline', { toc: toc.value, person: personInfo.value }),
+  { immediate: true },
+);
+const layerCount = (layer: string) =>
+  groups.value.reduce(
+    (n, g) => n + (g.layers.find((l: any) => l.layer === layer)?.rows.length ?? 0),
+    0,
+  );
+const otherForms = computed(() =>
+  personInfo.value ? personInfo.value.forms.filter((f: string) => f !== personInfo.value.name) : [],
+);
+const formsOpen = ref(false);
+const queryText = computed(() => props.terms.join(' '));
+defineExpose({ total, personInfo, toc });
+const ICON_BTN =
+  'shrink-0 rounded-full p-1 text-ink-muted transition-colors duration-fast hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const LINK =
   'border-b border-transparent text-accent transition-colors duration-fast hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent';
 </script>
 <template>
   <div v-if="active"
-    ><p v-if="widen" class="text-token-sm text-ink-muted"
+    ><header class="flex flex-wrap items-baseline gap-x-3 gap-y-1"
+      ><template v-if="person"
+        ><h2 class="font-serif text-token-2xl font-bold leading-tight text-ink">{{
+          personInfo?.name ?? personName ?? person
+        }}</h2
+        ><span class="rounded-token-sm bg-accent-soft px-1.5 py-0.5 text-token-xs text-accent"
+          >人物</span
+        ><span v-if="!pending.length" class="text-token-sm tabular-nums text-ink-muted"
+          >收發人 {{ layerCount('parties') }}・正文提及 {{ layerCount('persons') }}</span
+        ></template
+      ><h2 v-else class="font-serif text-token-lg font-bold leading-snug text-ink"
+        >「{{ queryText }}」的檢索結果<span
+          v-if="!pending.length"
+          class="ml-3 font-sans text-token-sm font-normal tabular-nums text-ink-muted"
+          >共 {{ total }} 筆</span
+        ></h2
+      ><span class="flex items-center gap-1 self-center"
+        ><HoverCard label="這份結果怎麼排" :width="360" :class-name="ICON_BTN"
+          ><Info :size="17" aria-hidden="true" /><template #card
+            ><div class="space-y-2 text-token-xs leading-relaxed text-ink-muted"
+              ><slot name="info"
+                ><p v-if="person"
+                  >列出此人為收發人、或正文提到此人（不論寫作哪一個稱呼）的各筆；判不了是誰的稱呼不算。</p
+                ><p
+                  >結果先按來源分組，組內依命中之處分為題名、收發人、提及人物、正文、編按、典藏號；一筆命中幾處時歸最前面的那一處。各組照原書次序。</p
+                ></slot
+              ></div
+            ></template
+          ></HoverCard
+        ><button type="button" :class="ICON_BTN" aria-label="清除檢索" @click="emit('clear')"
+          ><X :size="17" aria-hidden="true" /></button></span></header
+    ><p v-if="person && otherForms.length" class="mt-1 text-token-sm text-ink-muted"
+      >也作{{ (formsOpen ? otherForms : otherForms.slice(0, 3)).join('、')
+      }}<button
+        v-if="otherForms.length > 3"
+        type="button"
+        class="ml-1 border-b border-transparent text-ink-faint transition-colors duration-fast hover:border-accent hover:text-accent"
+        :aria-expanded="formsOpen"
+        @click="formsOpen = !formsOpen"
+        >{{ formsOpen ? '收起' : `等 ${otherForms.length} 個稱呼` }}</button
+      ></p
+    ><p v-if="widen" class="mt-3 text-token-sm text-ink-muted"
       >{{ widen.note
       }}<RouterLink v-slot="{ href, navigate }" :to="widen.to" custom
         ><a :href="href" :class="LINK" @click="navigate">{{ widen.label }}</a></RouterLink
       ></p
-    ><p v-if="personInfo" class="mt-4 max-w-3xl text-token-body leading-[1.85] text-ink-muted"
-      ><span class="font-bold text-ink">{{ personInfo.name }}</span
-      ><template v-if="personInfo.forms.length > 1"
-        >，稱呼另作{{
-          personInfo.forms.filter((f: string) => f !== personInfo.name).join('、')
-        }}</template
-      >。以下列出此人為收發人、或正文提到此人（不論寫作哪一個稱呼）的各筆。</p
-    ><p
-      v-for="s in pending"
-      :key="s.id"
-      class="mt-2 text-token-sm text-ink-muted"
-      aria-live="polite"
-      >{{ s.label }}載入中<template v-if="percent(s) === null">⋯⋯</template
-      ><template v-else
-        >，已收到
-        <span class="inline-block min-w-[3ch] text-right tabular-nums">{{
-          percent(s)
-        }}</span>%</template
-      ></p
+    ><div
+      v-if="pending.length"
+      class="mt-3 h-0.5 w-full overflow-hidden bg-line-soft"
+      role="progressbar"
+      aria-label="檢索資料載入"
+      :aria-valuenow="progress ?? undefined"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      ><div
+        class="h-full bg-accent transition-[width] duration-200"
+        :style="{ width: `${progress ?? 15}%` }"
+      ></div></div
     ><p v-for="id in failed" :key="id" class="mt-2 text-token-sm text-ink-muted"
       >{{ labelOf(id) }}沒有載進來，重新整理這一頁再試一次。</p
-    ><p v-if="!pending.length && !total" class="mt-2 text-token-sm text-ink-muted">{{
-      emptyLabel
-    }}</p
-    ><section v-for="g in groups" :key="g.id" class="mt-10 first:mt-4"
+    ><div v-if="!pending.length && !total" class="mt-4 text-token-body text-ink-muted"
+      ><p>沒有找到{{ person ? '此人的函' : `「${queryText}」` }}。</p
+      ><p class="mt-1 text-token-sm"
+        ><slot name="empty">{{ emptyLabel }}</slot></p
+      ></div
+    ><section
+      v-for="g in shownGroups"
+      :key="g.id"
+      :id="tocId(g.id)"
+      class="mt-10 scroll-mt-28 first:mt-4"
       ><h3
         class="flex items-baseline gap-3 border-b border-line pb-2 font-serif text-token-lg font-bold"
         ><span>{{ g.label }}</span
         ><span class="font-sans text-token-xs font-normal tabular-nums text-ink-faint"
           >{{ g.total }} 筆</span
         ></h3
-      ><section v-for="l in g.layers" :key="l.layer" class="mt-5"
+      ><section
+        v-for="l in g.layers"
+        :key="l.layer"
+        :id="tocId(g.id, l.layer)"
+        class="mt-5 scroll-mt-28"
         ><h4 class="text-token-sm font-bold text-ink-muted"
           >{{ l.label
           }}<span class="ml-2 font-normal tabular-nums text-ink-faint"

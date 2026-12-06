@@ -29,6 +29,8 @@ export { default as SearchField } from './components/reading/SearchField.vue';
 export { default as SearchBox } from './components/reading/SearchBox.vue';
 export { default as HeaderSearch } from './components/reading/HeaderSearch.vue';
 export { default as LayeredSearchResults } from './components/reading/LayeredSearchResults.vue';
+export { default as LayeredSearchToc } from './components/reading/LayeredSearchToc.vue';
+export { default as YearRail } from './components/reading/YearRail.vue';
 export * from './search/index.js';
 export { default as AccordionItem } from './components/reading/AccordionItem.vue';
 export { default as Accordion } from './components/reading/Accordion.vue';

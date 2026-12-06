@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { Search } from 'lucide-vue-next';
 import { prepareSuggest, suggest } from '../../search/index.js';
@@ -9,7 +9,8 @@ import { prepareSuggest, suggest } from '../../search/index.js';
  * Enter 的預設；方向鍵選、Enter 或點擊進該項。Enter 由元件自行處理，輸入法選字中的 Enter
  * （isComposing、keyCode 229）跳過；有送出鈕。沒有 JS 時是一個 GET 表單，照樣送到 action。
  * 窄螢幕（md 以下）只露放大鏡圖示，點開才在頂列下展開輸入列。
- * load()：第一次聚焦才呼叫，回傳 { groups, variants }（見 search/suggest.js）；名稱表不進首頁的包。
+ * load()：回傳 { groups, variants }（見 search/suggest.js）；名稱表不進首頁的包，頁面閒置時
+ * （requestIdleCallback，無此 API 時延一秒半）先載，聚焦時即可用；preload 設 false 則聚焦才載。
  * full：{ label(q), to(q) }，末列文字與去處。query：檢索頁把網址上的詞傳進來預填。
  * 參照 phenom-renwen 的 components/renwen/HeaderSearch.vue（DESIGN.md「檢索框」一列）。
  */
@@ -22,8 +23,18 @@ const props = withDefaults(
     placeholder?: string;
     ariaLabel?: string;
     limit?: number;
+    preload?: boolean;
+    expanded?: boolean;
   }>(),
-  { action: '', query: null, placeholder: '檢索', ariaLabel: '全站檢索', limit: 5 },
+  {
+    action: '',
+    query: null,
+    placeholder: '檢索',
+    ariaLabel: '全站檢索',
+    limit: 5,
+    preload: true,
+    expanded: false,
+  },
 );
 const router = useRouter();
 const value = ref('');
@@ -36,7 +47,8 @@ watch(
 );
 const open = ref(false);
 const active = ref(-1);
-const mobileOpen = ref(false);
+/* expanded：窄螢幕預設展開輸入列（全站檢索結果頁，頂列框就是該頁唯一的輸入；DESIGN.md「檢索框只出現一次」）。 */
+const mobileOpen = ref(props.expanded);
 const input = ref<HTMLInputElement>();
 const prepared = shallowRef<any>(null);
 let loading: Promise<void> | null = null;
@@ -112,8 +124,18 @@ async function toggleMobile() {
     input.value?.focus();
   } else open.value = false;
 }
+let idle: number | undefined;
+onMounted(() => {
+  if (!props.preload) return;
+  const w = window as any;
+  idle = w.requestIdleCallback
+    ? w.requestIdleCallback(ensure, { timeout: 4000 })
+    : window.setTimeout(ensure, 1500);
+});
 onBeforeUnmount(() => {
   open.value = false;
+  const w = window as any;
+  if (idle !== undefined) (w.cancelIdleCallback ?? window.clearTimeout)(idle);
 });
 </script>
 <template>
@@ -150,7 +172,7 @@ onBeforeUnmount(() => {
         :placeholder="placeholder"
         enterkeyhint="search"
         autocomplete="off"
-        class="min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-3 pr-1.5 text-token-sm text-ink outline-none placeholder:text-ink-faint"
+        class="min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-3 pr-1.5 text-token-sm text-ink outline-none placeholder:text-ink-faint focus:outline-none focus-visible:outline-none focus:ring-0"
         @input="onInput"
         @focus="
           open = true;

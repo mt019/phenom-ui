@@ -7,7 +7,8 @@ import HoverCard from './HoverCard.vue';
  * （compositionstart 到 compositionend），組字中的 Enter（isComposing、keyCode 229）跳過；
  * Enter 與送出鈕立即送。框旁的 ⓘ 收這一頁的範圍、比對方式與注意事項（插槽 info），滑過、聚焦或
  * 點擊開啟、Esc 關閉，頁面上不留成段說明（站主 12-07 站群全局：檢索頁第一眼就是檢索框）。
- * 頂列的全站檢索與下拉預覽是 HeaderSearch。初版寫於 phenom-zhujiahua 的 ZhuSearchBox.vue。
+ * token：查詢不是字而是一個對象（如人物）時，以標籤顯示在框內（{ label, tag? }），旁有 ×（事件
+ * clear-token）；框內不留空白（站主 12-07）。頂列的全站檢索與下拉預覽是 HeaderSearch。初版寫於 phenom-zhujiahua 的 ZhuSearchBox.vue。
  */
 const props = withDefaults(
   defineProps<{
@@ -17,10 +18,11 @@ const props = withDefaults(
     submitLabel?: string;
     delay?: number;
     className?: string;
+    token?: { label: string; tag?: string } | null;
   }>(),
   { value: '', placeholder: '檢索…', infoLabel: '檢索說明', submitLabel: '檢索', delay: 400 },
 );
-const emit = defineEmits<{ (e: 'search', value: string): void }>();
+const emit = defineEmits<{ (e: 'search', value: string): void; (e: 'clear-token'): void }>();
 const slots = defineSlots<{ info?: () => any }>();
 const draft = ref(props.value);
 const input = ref<HTMLInputElement>();
@@ -60,17 +62,27 @@ function clear() {
     role="search"
     :class="['flex min-w-0 flex-1 items-center gap-2', className]"
     @submit.prevent="send(true)"
-    ><div class="relative min-w-0 flex-1"
-      ><Search
-        :size="16"
-        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" /><input
+    ><div
+      class="flex min-w-0 flex-1 items-center gap-2 rounded-token-md border border-line bg-surface-raised px-3 focus-within:border-accent"
+      ><Search :size="16" class="pointer-events-none shrink-0 text-ink-faint" /><span
+        v-if="token"
+        class="flex shrink-0 items-center gap-1 rounded-token-sm bg-accent-soft py-0.5 pl-1.5 pr-1 text-token-xs text-accent"
+        ><span v-if="token.tag" class="text-ink-muted">{{ token.tag }}</span
+        ><span class="font-bold">{{ token.label }}</span
+        ><button
+          type="button"
+          :aria-label="`清除${token.tag ?? ''}${token.label}`"
+          class="rounded-full p-0.5 transition-colors duration-fast hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          @click="emit('clear-token')"
+          ><X :size="12" /></button></span
+      ><input
         ref="input"
         type="search"
         enterkeyhint="search"
         :value="draft"
-        :placeholder="placeholder"
+        :placeholder="token ? '' : placeholder"
         :aria-label="placeholder"
-        class="w-full rounded-token-md border border-line bg-surface-raised py-2 pl-9 pr-9 text-token-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+        class="min-w-0 flex-1 border-0 bg-transparent py-2 text-token-sm text-ink placeholder:text-ink-faint focus:outline-none focus-visible:outline-none focus:ring-0"
         @input="onInput"
         @compositionstart="composing = true"
         @compositionend="onCompositionEnd"
@@ -78,7 +90,7 @@ function clear() {
         v-if="draft"
         type="button"
         aria-label="清除"
-        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-faint transition-colors duration-fast hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        class="shrink-0 text-ink-faint transition-colors duration-fast hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         @click="clear"
         ><X :size="14" /></button></div
     ><button
