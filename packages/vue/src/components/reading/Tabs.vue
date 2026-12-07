@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import VNodeOutlet from './VNodeOutlet';
 const props = withDefaults(
   defineProps<{
@@ -9,6 +9,8 @@ const props = withDefaults(
     variant?: string;
     className?: string;
     label?: string;
+    // 內容區的 id：所有分頁共用一個內容區時傳這個；各分頁內容區不同時，在 item 上放 controls。
+    panelId?: string;
   }>(),
   { variant: 'underline' },
 );
@@ -70,7 +72,14 @@ const VARIANTS: Record<string, { list: string; item: string; on: string; off: st
 };
 
 const variantStyle = computed(() => VARIANTS[props.variant] ?? VARIANTS.underline),
-  root = ref<HTMLElement>();
+  root = ref<HTMLElement>(),
+  uid = useId();
+const idOf = (item: any) => item.id ?? item.value,
+  // roving tabindex：Tab 只停在選中的分頁（沒有選中時停在第一個），方向鍵在分頁之間移動。
+  stop = computed(() => {
+    const ids = props.items.map(idOf);
+    return ids.includes(props.value) ? props.value : ids[0];
+  });
 function choose(id: string) {
   props.onChange(id);
 }
@@ -104,9 +113,13 @@ function key(e: KeyboardEvent) {
       :key="item.id ?? item.value"
       role="tab"
       type="button"
-      :aria-selected="(item.id ?? item.value) === value"
+      :id="`${uid}-tab-${idOf(item)}`"
+      :aria-selected="idOf(item) === value"
+      :aria-controls="item.controls ?? panelId"
+      :tabindex="idOf(item) === stop ? 0 : -1"
       @click="choose(item.id ?? item.value)"
       :class="[
+        'phenom-focusable',
         variantStyle.item,
         (item.id ?? item.value) === value ? variantStyle.on : variantStyle.off,
       ]"

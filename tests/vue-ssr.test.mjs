@@ -169,3 +169,27 @@ test('AppearanceMenu：窄螢幕只有線條圖示，無框無底，lg 以上才
   assert.match(html, /aria-label="外觀"/);
   assert.match(html, /<svg/);
 });
+
+test('改以 Reka UI 為底的五個互動元件：伺服器端渲染不報錯、不碰 window、不輸出浮層節點', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const [MobileRail, PdfViewer, AppearanceMenu, Dropdown, Tabs] = await Promise.all(
+    ['MobileRail.vue', 'PdfViewer.vue', 'AppearanceMenu.vue', 'Dropdown.vue', 'Tabs.vue'].map(load),
+  );
+  const rail = await render(MobileRail, { panels: [{ key: 'toc', label: '目次', side: 'left', content: h('p', '目次內容') }] });
+  assert.equal(rail.includes('目次內容'), false, '抽屜沒開，不輸出內容');
+  assert.doesNotMatch(rail, /role="dialog"/);
+  const pdf = await render(PdfViewer, { src: '/a.pdf', title: '函電', onClose() {} });
+  assert.doesNotMatch(pdf, /<iframe/, 'Dialog 內容經 Teleport，伺服器端不輸出');
+  const menu = await render(AppearanceMenu, { lang: 'zh' });
+  assert.match(menu, /aria-label="外觀"/);
+  assert.match(menu, /aria-haspopup="dialog"/, 'Popover 觸發鈕標 dialog，不是 menu');
+  assert.doesNotMatch(menu, /role="menu"/);
+  assert.doesNotMatch(menu, /外觀選單內容|色票/, '面板沒開，不輸出內容');
+  const options = [{ value: 'a', label: '甲' }, { value: 'b', label: '乙' }];
+  const dd = await render(Dropdown, { options, value: 'b' });
+  assert.match(dd, /乙/);
+  assert.doesNotMatch(dd, /role="listbox"/, '面板沒開，不輸出清單');
+  const tabs = await render(Tabs, { items: [{ id: 'x', label: '甲' }, { id: 'y', label: '乙' }], value: 'y', onChange() {}, panelId: 'p' });
+  assert.equal([...tabs.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]).join(), '-1,0', 'roving tabindex：只有選中的分頁在 Tab 序列內');
+  assert.equal(tabs.match(/aria-controls="p"/g).length, 2);
+});
