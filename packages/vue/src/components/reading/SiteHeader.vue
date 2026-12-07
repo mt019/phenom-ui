@@ -67,7 +67,7 @@ function measureWidth() {
   }
   const count = railCount.value;
   const backWidth = props.back === null ? 0 : 24;
-  const normalPad = font * (props.width === 'prose' ? (innerWidth >= 640 ? 3 : 2) : innerWidth >= 1280 ? 8 : innerWidth >= 1024 ? 5 : innerWidth >= 640 ? 3 : 2);
+  const normalPad = font * (props.width === 'prose' ? (window.innerWidth >= 640 ? 3 : 2) : window.innerWidth >= 1280 ? 8 : window.innerWidth >= 1024 ? 5 : window.innerWidth >= 640 ? 3 : 2);
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   const trigger = tools.value?.querySelector('[data-appearance-trigger]');

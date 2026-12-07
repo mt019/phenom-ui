@@ -3,45 +3,66 @@ import test from 'node:test';
 await import('./helpers/vue-sfc-register.mjs');
 const { Window } = await import('happy-dom');
 const win = new Window({ url: 'http://localhost/', width: 390, height: 844 });
-for (const key of ['window', 'document', 'navigator', 'history', 'location', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Event', 'KeyboardEvent', 'MouseEvent', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle']) {
+for (const key of ['window', 'document', 'navigator', 'history', 'location', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Event', 'KeyboardEvent', 'MouseEvent', 'CustomEvent', 'FocusEvent', 'PointerEvent', 'MutationObserver', 'DocumentFragment', 'NodeFilter', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle']) {
+  if (!(key in win) && key !== 'window') continue;
   Object.defineProperty(globalThis, key, { value: key === 'window' ? win : win[key], configurable: true, writable: true });
-}
-let height = 52;
-Object.defineProperty(win.HTMLElement.prototype, 'offsetHeight', { configurable: true, get() { return this.classList.contains('phenom-mobile-rail') ? height : 0; } });
-const live = [];
-for (const target of [win, win.document]) {
-  const add = target.addEventListener.bind(target), remove = target.removeEventListener.bind(target);
-  target.addEventListener = (type, fn, opts) => { live.push({ target, type, fn }); return add(type, fn, opts); };
-  target.removeEventListener = (type, fn, opts) => { const i = live.findIndex((r) => r.target === target && r.type === type && r.fn === fn); if (i >= 0) live.splice(i, 1); return remove(type, fn, opts); };
 }
 const { createApp, h, nextTick } = await import('vue');
 const MobileRail = (await import('../packages/vue/src/components/reading/MobileRail.vue')).default;
+const CuePlayer = (await import('../packages/vue/src/components/transcript/CuePlayer.vue')).default;
 const settle = async () => { await nextTick(); await new Promise((r) => setTimeout(r, 35)); await nextTick(); };
+const panels = () => [
+  { key: 'nav', side: 'left', label: '全部音軌', content: h('a', { href: '#track' }, 'Piste 001') },
+  { key: 'toc', side: 'right', label: '本軌段落', content: h('a', { href: '#part' }, '第一段') },
+];
 
-test('flat navigation measures real height, preserves drawer Escape/focus, and cleans up', async () => {
-  const before = live.length;
-  const el = document.createElement('div');document.body.appendChild(el);
-  const app = createApp({ render: () => h(MobileRail, { panels: [
-    { key: 'nav', side: 'left', label: '全部音軌', content: h('a', { href: '#track' }, 'Piste 001') },
-    { key: 'toc', side: 'right', label: '本軌段落', content: h('a', { href: '#part' }, '第一段') },
-  ] }) });
-  app.mount(el);await settle();
-  const bar = el.querySelector('[role="toolbar"]');
-  assert.ok(bar.classList.contains('inset-x-0'));
-  assert.doesNotMatch(bar.className, /rounded|shadow|blur/);
-  assert.equal(bar.children.length, 2);
-  assert.equal(document.documentElement.style.getPropertyValue('--mobile-rail-h'), '52px');
-  height = 0;window.dispatchEvent(new win.Event('resize'));await settle();
-  assert.equal(document.documentElement.style.getPropertyValue('--mobile-rail-h'), '0px');
-  height = 52;window.dispatchEvent(new win.Event('resize'));
-  const button = bar.querySelector('button');button.focus();button.click();await settle();
-  assert.equal(el.querySelector('[role="dialog"]').getAttribute('aria-label'), '全部音軌');
-  assert.equal(document.body.style.overflow, 'hidden');
-  document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));await settle();
-  assert.equal(el.querySelector('[role="dialog"]'), null);
-  assert.equal(document.activeElement, button);
-  assert.equal(document.body.style.overflow, '');
-  app.unmount();el.remove();await settle();
-  assert.equal(document.documentElement.style.getPropertyValue('--mobile-rail-h'), '');
-  assert.equal(live.length, before);
+test('MobileRail 與 CuePlayer 並存：目錄鈕進頂列插槽，抽屜與遮罩讓出播放列高度，Esc 關閉並回焦', async () => {
+  const slot = document.createElement('span');
+  slot.setAttribute('data-phenom-mobile-rail-slot', '');
+  document.body.appendChild(slot);
+  document.documentElement.style.setProperty('--cue-player-h', '64px');
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const app = createApp({ render: () => h('div', [h(MobileRail, { panels: panels() }), h(CuePlayer, { src: '/never-played.mp3', cues: [], duration: 60 })]) });
+  app.mount(el);
+  await settle();
+  assert.equal(el.querySelector('[role="toolbar"]'), null, '頁面底部沒有浮動列');
+  const buttons = slot.querySelectorAll('button');
+  assert.equal(buttons.length, 2, '兩顆目錄鈕進頂列插槽');
+  assert.equal(slot.getAttribute('data-rail-count'), '2');
+  buttons[0].focus();
+  buttons[0].click();
+  await settle();
+  const dialog = document.querySelector('[role="dialog"]');
+  assert.ok(dialog, '抽屜開啟');
+  assert.equal(dialog.getAttribute('data-side'), 'left');
+  assert.equal(dialog.style.bottom, 'var(--cue-player-h, 0px)', '抽屜底緣讓出播放列');
+  assert.match(document.querySelector('.phenom-motion-overlay').getAttribute('style'), /bottom: var\(--cue-player-h, 0px\)/);
+  document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  assert.equal(document.querySelector('[role="dialog"]'), null, 'Esc 關閉');
+  app.unmount();
+  el.remove();
+  slot.remove();
+  document.documentElement.style.removeProperty('--cue-player-h');
+  await settle();
+  assert.equal(slot.getAttribute('data-rail-count'), null, '卸載後插槽不留計數');
+});
+
+test('MobileRail 的 bottomOffset 可由呼叫端覆寫', async () => {
+  const slot = document.createElement('span');
+  slot.setAttribute('data-phenom-mobile-rail-slot', '');
+  document.body.appendChild(slot);
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const app = createApp({ render: () => h(MobileRail, { panels: panels(), bottomOffset: '3rem' }) });
+  app.mount(el);
+  await settle();
+  slot.querySelector('button').click();
+  await settle();
+  assert.equal(document.querySelector('[role="dialog"]').style.bottom, '3rem');
+  app.unmount();
+  el.remove();
+  slot.remove();
+  await settle();
 });

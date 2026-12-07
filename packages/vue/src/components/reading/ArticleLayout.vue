@@ -24,6 +24,9 @@ const props = withDefaults(
     tocLabel?: string;
     tocLevels?: number[];
     tocKey?: any;
+    /* 建置期產出的目次 [{ id, text, level, full? }]；傳了就以它畫目次（伺服器端渲染即有），掛載後的
+       useHeadings 只負責捲動高亮。未傳時維持掛載後讀正文標題。 */
+    tocItems?: { id: string; text: string; level: number; full?: string }[];
     wideContent?: boolean;
     mobileNavLabel?: string;
     asideLabel?: string;
@@ -43,9 +46,10 @@ const { items, active } = useHeadings(
 );
 useAnchorScroll();
 const reserve = computed(() => props.aside || !props.hideToc),
-  show = computed(() => !props.aside && reserve.value && items.value.length > 0);
+  tocList = computed(() => props.tocItems ?? items.value),
+  show = computed(() => !props.aside && reserve.value && tocList.value.length > 0);
 const toc = () =>
-  h(TableOfContents, { items: items.value, active: active.value, label: props.tocLabel });
+  h(TableOfContents, { items: tocList.value, active: active.value, label: props.tocLabel });
 const panels = computed(() =>
   [
     props.nav || props.navBrand
@@ -106,7 +110,7 @@ const panels = computed(() =>
         ><VNodeOutlet :content="aside" /></div></aside
     ><aside v-if="show" class="hidden lg:block"
       ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto pb-10"
-        ><TableOfContents :label="tocLabel" :items="items" :active="active" /></div></aside
+        ><TableOfContents :label="tocLabel" :items="tocList" :active="active" /></div></aside
     ><MobileRail :panels="panels"
   /></div>
 </template>

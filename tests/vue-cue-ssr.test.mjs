@@ -11,13 +11,10 @@ test('CuePlayer renders without browser globals and never preloads or autoplays'
   assert.match(html, /aria-label="播放位置"/);
 });
 const MobileRail = (await import('../packages/vue/src/components/reading/MobileRail.vue')).default;
-test('mobile navigation SSR uses a solid full-width strip with balanced targets', async () => {
+test('MobileRail 伺服器端不輸出畫面底部的固定列，目錄鈕待掛載後才進頂列插槽', async () => {
   const html = await renderToString(createSSRApp({ render: () => h(MobileRail, { panels: [
     { key: 'nav', label: '全部音軌', side: 'left', content: h('span', 'Piste 001') },
     { key: 'toc', label: '本軌段落', side: 'right', content: h('span', 'Premier passage') },
   ] }) }));
-  assert.match(html, /phenom-mobile-rail[^"]*fixed inset-x-0/);
-  assert.match(html, /grid-flow-col/);
-  assert.match(html, /min-h-\[2\.75rem\]/);
-  assert.doesNotMatch(html, /rounded-full|backdrop-blur|bg-paper\/95/);
+  assert.doesNotMatch(html, /fixed|role="toolbar"|Piste 001/);
 });

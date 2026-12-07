@@ -193,3 +193,13 @@ test('改以 Reka UI 為底的五個互動元件：伺服器端渲染不報錯�
   assert.equal([...tabs.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]).join(), '-1,0', 'roving tabindex：只有選中的分頁在 Tab 序列內');
   assert.equal(tabs.match(/aria-controls="p"/g).length, 2);
 });
+
+test('ArticleLayout：傳 tocItems 時目次在伺服器端就輸出，未傳時掛載前沒有目次', async () => {
+  const Article = await load('ArticleLayout.vue');
+  const tocItems = [{ id: 'a', text: '第一節', level: 2 }, { id: 'b', text: '第二節', level: 3 }];
+  const withToc = await render(Article, { title: '測試', tocItems }, { default: () => h('p', '正文') });
+  assert.match(withToc, /href="#a"[^>]*>[^<]*第一節/);
+  assert.match(withToc, /href="#b"[^>]*>[^<]*第二節/);
+  const without = await render(Article, { title: '測試' }, { default: () => h('h2', { id: 'a' }, '第一節') });
+  assert.doesNotMatch(without, /href="#a"/);
+});

@@ -384,3 +384,26 @@ test('SeoHead：依路由與 page 改寫 title、canonical、JSON-LD，不輸出
   assert.deepEqual(graph.map((n) => n['@type']), ['Organization', 'WebSite', 'Article', 'BreadcrumbList']);
   view.unmount();
 });
+
+test('SeoHead：換頁（page 與路由同時變）時 JSON-LD 與 canonical 隨之更新，script 只有一個', async () => {
+  const { SeoHead } = await loadLib('index.ts');
+  const { ref, defineComponent, h: hh } = await import('vue');
+  const { useRouter } = await import('vue-router');
+  const page = ref({ title: '甲頁', description: '甲', type: 'Article' });
+  let router;
+  const Host = defineComponent({ setup() { router = useRouter(); return () => hh(SeoHead, { page: page.value, site: { url: 'https://example.test/', name: '測試站' } }); } });
+  const view = await mount(Host);
+  await settle();
+  const read = () => JSON.parse(document.head.querySelector('script[data-seo-schema]').textContent)['@graph'];
+  assert.match(JSON.stringify(read()), /甲頁/);
+  page.value = { title: '乙頁', description: '乙', type: 'Article' };
+  await router.push('/b/');
+  await settle();
+  const after = JSON.stringify(read());
+  assert.match(after, /乙頁/);
+  assert.doesNotMatch(after, /甲頁/);
+  assert.equal(document.title, '乙頁');
+  assert.equal(document.head.querySelector('link[rel="canonical"]').getAttribute('href'), 'https://example.test/b/');
+  assert.equal(document.head.querySelectorAll('script[data-seo-schema]').length, 1);
+  view.unmount();
+});

@@ -13,6 +13,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./search": "./src/search/index.js",
+    "./search/snippet": "./src/search/snippet.js",
     "./styles.css": "./core/styles-external-fonts.css",
     "./styles-base.css": "./core/styles-base.css",
     "./tokens.css": "./core/styles/tokens.css",

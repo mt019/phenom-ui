@@ -132,3 +132,16 @@ export function countRoles(
   items: Iterable<unknown>,
   rolesOf: (item: any) => Iterable<PersonRole>,
 ): Record<PersonRole, number>;
+
+export function escapeHtml(text: unknown): string;
+export function windowSnippetHtml(
+  text: unknown,
+  options?: {
+    at?: number | null;
+    length?: number;
+    terms?: string[];
+    width?: number;
+    context?: number | null;
+    ellipsis?: string;
+  },
+): string;
