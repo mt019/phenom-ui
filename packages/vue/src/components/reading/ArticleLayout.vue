@@ -15,6 +15,10 @@ const props = withDefaults(
     meta?: any;
     nav?: any;
     navBrand?: any;
+    /* 閱讀型頁面（逐函、單篇、長文）：左欄全高給文件自己的目錄，站名與站內導覽（navBrand）收成一行
+       「站名・本站」的展開鈕，點開才列（站主 12-07：函目被站名與導覽擠到剩兩三列）。brandLabel 是那一行的站名。 */
+    readingNav?: boolean;
+    brandLabel?: string;
     aside?: any;
     hideToc?: boolean;
     tocLabel?: string;
@@ -77,8 +81,17 @@ const panels = computed(() =>
     ><aside class="hidden lg:block"
       ><div
         class="sticky top-16 flex max-h-[calc(100vh-6rem)] flex-col border-r border-line-soft pr-5"
-        ><div v-if="navBrand" class="shrink-0"><VNodeOutlet :content="navBrand" /></div
-        ><div class="min-h-0 flex-1 overflow-y-auto"
+        ><details
+          v-if="navBrand && readingNav"
+          class="group mb-2 shrink-0 border-b border-line-soft pb-2 text-token-xs"
+          ><summary
+            class="flex cursor-pointer list-none items-baseline gap-2 text-ink-muted transition-colors duration-fast hover:text-accent [&::-webkit-details-marker]:hidden"
+            ><span class="min-w-0 flex-1 truncate">{{ brandLabel }}</span
+            ><span class="shrink-0 text-ink-faint group-open:text-accent">本站</span></summary
+          ><div class="mt-2"><VNodeOutlet :content="navBrand" /></div></details
+        ><div v-else-if="navBrand" class="shrink-0"><VNodeOutlet :content="navBrand" /></div
+        ><div
+          class="min-h-0 flex-1 overflow-y-auto pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]"
           ><VNodeOutlet :content="nav" /></div></div></aside
     ><article :class="['min-w-0', scaleContent ? 'reader-scale' : '']"
       ><header class="mb-8"

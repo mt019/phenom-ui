@@ -31,6 +31,8 @@ export { default as HeaderSearch } from './components/reading/HeaderSearch.vue';
 export { default as LayeredSearchResults } from './components/reading/LayeredSearchResults.vue';
 export { default as LayeredSearchToc } from './components/reading/LayeredSearchToc.vue';
 export { default as YearRail } from './components/reading/YearRail.vue';
+export { default as RunningHead } from './components/reading/RunningHead.vue';
+export { default as PersonCard } from './components/reading/PersonCard.vue';
 export * from './search/index.js';
 export { default as AccordionItem } from './components/reading/AccordionItem.vue';
 export { default as Accordion } from './components/reading/Accordion.vue';
