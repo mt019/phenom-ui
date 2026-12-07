@@ -186,6 +186,73 @@ test('PageIdentity：眉標連結掛載在路徑相同的分頁上不帶 aria-cu
   host.remove();
 });
 
+test('PageIdentity eyebrowLinkCount：只有前幾個詞是連結，其餘是 data-eyebrow-tail 裡的純文字', async () => {
+  const PageIdentity = (await import(new URL('../packages/vue/src/components/reading/PageIdentity.vue', import.meta.url).href)).default;
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: { render: () => null } }] });
+  const app = createApp({ render: () => h(PageIdentity, { eyebrow: '人文來風 · EP108', eyebrowBack: { href: '/r/', label: '人文來風' }, eyebrowLinkCount: 1 }) });
+  app.use(router);
+  await router.push('/r/ep108/');
+  await router.isReady();
+  const host = document.createElement('div');
+  document.body.append(host);
+  app.mount(host);
+  await nextTick();
+  const links = host.querySelectorAll('a');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].textContent, '人文來風');
+  const tail = host.querySelector('[data-eyebrow-tail]');
+  assert.ok(tail && !tail.closest('a'));
+  assert.equal(tail.textContent, 'EP108');
+  app.unmount();
+  host.remove();
+});
+
+test('SiteHeader home：未傳不畫站名，傳了畫在返回鍵之後；捲過 h1 顯示「站名 › 篇名」且站名可點', async () => {
+  const SiteHeader = await load('SiteHeader.vue');
+  const none = await mount(SiteHeader, { back: { href: '/', label: '' } });
+  assert.equal(none.el.querySelector('.phenom-site-header__home'), null, '未傳 home 不畫站名');
+  assert.doesNotMatch(none.el.querySelector('.phenom-site-header__title').textContent, /›/, '未傳 home 篇名不帶分隔號');
+  none.unmount();
+
+  const main = document.createElement('main');
+  main.innerHTML = '<h1>第八集　某某</h1>';
+  document.body.append(main);
+  let bottom = 300;
+  main.firstChild.getBoundingClientRect = () => ({ left: 400, right: 1000, width: 600, top: bottom - 40, bottom, height: 40 });
+  const view = await mount(SiteHeader, { back: { href: 'https://phenomcanvas.com/', label: '' }, home: { href: '/', label: '本站名' } });
+  const row = view.el.firstElementChild.firstElementChild;
+  const home = view.el.querySelector('.phenom-site-header__home');
+  assert.ok(home, '傳 home 畫出站名');
+  assert.equal(home.tagName, 'A');
+  assert.equal(home.getAttribute('href'), '/', '站內路徑交給 RouterLink');
+  assert.equal(home.textContent, '本站名');
+  assert.ok(home.previousElementSibling.querySelector('a[aria-label]'), '站名接在返回鍵之後');
+  assert.doesNotMatch(row.className, /\bgroup\b/, '頂列不掛 group，滑過站名不顯露返回鍵');
+  assert.doesNotMatch(home.className, /opacity|pointer-events-none/);
+  home.getBoundingClientRect = () => ({ left: 40, right: 160, width: 120, top: 10, bottom: 30, height: 20 });
+  bottom = 10;
+  window.dispatchEvent(new win.Event('scroll'));
+  await new Promise((r) => setTimeout(r, 50));
+  await nextTick();
+  const tspan = view.el.querySelector('.phenom-site-header__title');
+  assert.match(tspan.className, /opacity-100/);
+  assert.equal(tspan.textContent, '›第八集　某某');
+  assert.ok(home.isConnected && !home.closest('[inert]'), '捲過後站名仍可點');
+  view.unmount();
+  const withSearch = await mount(SiteHeader, { home: { href: '/', label: '本站名' }, search: h('span', 'tools') });
+  assert.match(withSearch.el.querySelector('.max-w-xl').parentElement.className, /\bmin-w-fit\b/, '傳 home 時 search 欄不縮進站名底下');
+  withSearch.unmount();
+  const plainSearch = await mount(SiteHeader, { search: h('span', 'tools') });
+  assert.match(plainSearch.el.querySelector('.max-w-xl').parentElement.className, /\bmin-w-0\b/, '未傳 home 時 search 欄照舊');
+  plainSearch.unmount();
+  const abs = await mount(SiteHeader, { home: { href: 'https://example.org/x/', label: '外站' } });
+  assert.equal(abs.el.querySelector('.phenom-site-header__home').getAttribute('href'), 'https://example.org/x/', '絕對網址用一般連結');
+  abs.unmount();
+  main.remove();
+  await settle();
+  assert.equal(live.length, 0, JSON.stringify(live.map((r) => r.type)));
+});
+
 test('SiteHeader：預設吸頂、字級在外觀選單內、sticky=false 維持舊行為', async () => {
   const SiteHeader = await load('SiteHeader.vue');
   const scales = [];
@@ -216,8 +283,8 @@ test('SiteHeader：預設吸頂、字級在外觀選單內、sticky=false 維持
   let bottom = 300;
   main.firstChild.getBoundingClientRect = () => ({ left: 120, right: 720, width: 600, top: bottom - 40, bottom, height: 40 });
   const titled = await mount(SiteHeader, {});
-  const tspan = () => titled.el.querySelector('span[aria-hidden="true"]');
-  const appear = () => [...titled.el.querySelectorAll('button')].find((b) => /外觀/.test(b.textContent)).closest('[class*="transition-opacity"]');
+  const tspan = () => titled.el.querySelector('.phenom-site-header__title');
+  const appear = () => [...titled.el.querySelectorAll('button')].find((b) => /外觀/.test(b.textContent));
   assert.match(tspan().className, /opacity-0/, '標題在視窗內時篇名隱藏');
   assert.doesNotMatch(appear().className, /opacity-0/);
   bottom = 10;
@@ -227,14 +294,19 @@ test('SiteHeader：預設吸頂、字級在外觀選單內、sticky=false 維持
   assert.match(tspan().className, /opacity-100/, 'h1 捲出後篇名出現');
   assert.equal(tspan().textContent, '第三篇　某某');
   assert.match(tspan().className, /(^|\s)max-lg:hidden(\s|$)/, '手機寬度不顯示篇名');
-  assert.match(appear().className, /opacity-0/);
-  assert.equal(appear().getAttribute('aria-hidden'), 'true');
+  assert.ok(appear() && !appear().closest('[inert],[aria-hidden="true"],.opacity-0'), '篇名出現時外觀鈕仍在（2026-11-17）');
+  let scrolledTo = null;
+  const origScrollTo = window.scrollTo;
+  window.scrollTo = (o) => { scrolledTo = o; };
+  tspan().click();
+  window.scrollTo = origScrollTo;
+  assert.equal(scrolledTo?.top, 0, '點篇名捲回頁首');
   titled.unmount();
   const over = await mount(SiteHeader, { currentTitle: '覆寫篇名' });
   window.dispatchEvent(new win.Event('scroll'));
   await new Promise((r) => setTimeout(r, 50));
   await nextTick();
-  assert.equal(over.el.querySelector('span[aria-hidden="true"]').textContent, '覆寫篇名');
+  assert.equal(over.el.querySelector('.phenom-site-header__title').textContent, '覆寫篇名');
   over.unmount();
   main.remove();
   await settle();

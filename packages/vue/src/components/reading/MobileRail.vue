@@ -3,7 +3,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 import { List, PanelRight, X } from 'lucide-vue-next';
 import VNodeOutlet from './VNodeOutlet';
-const props = withDefaults(defineProps<{ panels?: any[] }>(), { panels: () => [] }),
+// bottomOffset：頁面底部固定元件（CuePlayer 播放列）佔的高度，抽屜與遮罩讓出這段，播放列不被蓋住。
+const props = withDefaults(defineProps<{ panels?: any[]; bottomOffset?: string }>(), {
+    panels: () => [],
+    bottomOffset: 'var(--cue-player-h, 0px)',
+  }),
   openKey = ref<string | null>(null),
   panel = ref<HTMLElement>(),
   closeButton = ref<HTMLElement>();
@@ -104,16 +108,17 @@ function click(e: MouseEvent) {
     ><DialogRoot :open="!!open" @update:open="onOpenChange"
       ><DialogPortal
         ><DialogOverlay
-          class="phenom-motion-overlay fixed inset-0 z-50 lg:hidden"
-          :style="{ background: 'color-mix(in srgb, var(--c-ink) 32%, transparent)' }" /><DialogContent
+          class="phenom-motion-overlay fixed inset-x-0 top-0 z-50 lg:hidden"
+          :style="{ bottom: bottomOffset, background: 'color-mix(in srgb, var(--c-ink) 32%, transparent)' }" /><DialogContent
           v-if="shown"
           :aria-describedby="undefined"
           :data-side="shown.side === 'right' ? 'right' : 'left'"
           :class="[
-            'phenom-motion-drawer fixed inset-y-0 z-50 flex w-[min(22rem,86vw)] flex-col bg-paper shadow-token-sm focus:outline-none lg:hidden',
+            'phenom-motion-drawer fixed top-0 z-50 flex w-[min(22rem,86vw)] flex-col bg-paper shadow-token-sm focus:outline-none lg:hidden',
             shown.side === 'right' ? 'right-0 border-l' : 'left-0 border-r',
             'border-line-soft',
           ]"
+          :style="{ bottom: bottomOffset }"
           @open-auto-focus="focusClose"
           @close-auto-focus="restoreFocus"
           @click="click"

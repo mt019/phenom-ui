@@ -11,7 +11,7 @@ import {
   getSiteTextureId,
   setSiteTexture,
 } from '../../../core/styles/palettes.js';
-defineProps<{ lang?: string; scale?: number; onScaleChange?: (v: number) => void }>();
+defineProps<{ lang?: string; scale?: number; onScaleChange?: (v: number) => void; compact?: boolean }>();
 // 定位、碰撞翻轉、Esc、外點關閉與回焦由 Reka UI Popover 處理。
 const open = ref(false),
   palette = ref(''),
@@ -33,8 +33,15 @@ function paper(id: string) {
   <PopoverRoot v-model:open="open"
     ><PopoverTrigger
       :aria-label="lang === 'en' ? 'Appearance' : '外觀'"
-      class="phenom-appearance-button phenom-focusable inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent lg:h-auto lg:w-auto lg:gap-1.5 lg:rounded-token-sm lg:border lg:border-line-soft lg:px-2 lg:py-1 lg:text-token-xs lg:hover:border-line lg:hover:text-ink"
-      ><Palette :size="20" aria-hidden="true" class="lg:hidden" /><Palette :size="13" aria-hidden="true" class="max-lg:hidden" /><span class="max-lg:hidden">{{ lang === 'en' ? 'Appearance' : '外觀' }}</span
+      data-appearance-trigger
+      :class="[
+        { 'is-compact': compact },
+        compact
+          ? ''
+          : 'lg:h-auto lg:w-auto lg:gap-1.5 lg:rounded-token-sm lg:border lg:border-line-soft lg:px-2 lg:py-1 lg:text-token-xs lg:hover:border-line lg:hover:text-ink',
+      ]"
+      class="phenom-appearance-button phenom-focusable inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent"
+      ><Palette :size="20" aria-hidden="true" :class="compact ? '' : 'lg:hidden'" /><Palette v-if="!compact" :size="13" aria-hidden="true" class="max-lg:hidden" /><span :class="compact ? 'sr-only' : 'max-lg:hidden'">{{ lang === 'en' ? 'Appearance' : '外觀' }}</span
     ></PopoverTrigger
     ><PopoverPortal
       ><PopoverContent
@@ -63,12 +70,12 @@ function paper(id: string) {
             :title="p.name"
             :aria-label="p.name"
             :aria-pressed="palette === p.id"
-            class="phenom-focusable h-6 w-6 rounded-full border transition-transform duration-fast hover:scale-110"
+            class="phenom-focusable flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-fast hover:scale-110"
             :style="{
-              backgroundColor: p.vars.accent,
-              borderColor: palette === p.id ? 'var(--c-ink)' : 'var(--c-line-soft)',
-              borderWidth: palette === p.id ? '2px' : '1px',
-            }" /></div
+              backgroundColor: p.vars.surface,
+              boxShadow: palette === p.id ? 'inset 0 0 0 1.5px var(--c-ink)' : 'none',
+            }"
+            ><span class="block h-[9px] w-[9px] rounded-full" :style="{ backgroundColor: p.vars.accent }" /></button></div
         ><p class="mb-2 font-accent text-token-xs uppercase tracking-[0.12em] text-ink-faint">{{
           lang === 'en' ? 'Paper' : '紙紋'
         }}</p
@@ -91,3 +98,7 @@ function paper(id: string) {
     ></PopoverPortal
   ></PopoverRoot>
 </template>
+
+<style>
+.phenom-appearance-trigger.is-compact { height:44px; width:44px; min-width:44px; padding:0; justify-content:center; border-color:transparent; }
+</style>

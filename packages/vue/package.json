@@ -1,6 +1,6 @@
 {
   "name": "@phenomcanvas/ui-vue",
-  "version": "0.5.12",
+  "version": "0.7.0",
   "type": "module",
   "description": "Vue components and composables using the existing Phenom design sources",
   "license": "MIT",
@@ -23,7 +23,8 @@
     "./validators/*": "./core/scripts/*",
     "./assets/*": "./core/assets/*",
     "./legacy/0.1.31/styles.css": "./core/legacy/v0.1.31/src/styles.css",
-    "./legacy/0.1.31/tailwind-preset": "./core/legacy/v0.1.31/tailwind-preset.js"
+    "./legacy/0.1.31/tailwind-preset": "./core/legacy/v0.1.31/tailwind-preset.js",
+    "./transcript": "./src/components/transcript/cueTime.js"
   },
   "sideEffects": [
     "./core/**/*.css"
