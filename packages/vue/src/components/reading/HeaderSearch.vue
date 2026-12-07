@@ -11,6 +11,8 @@ import { prepareSuggest, suggest } from '../../search/index.js';
  * 窄螢幕（md 以下）只露放大鏡圖示，點開才在頂列下展開輸入列。
  * load()：回傳 { groups, variants }（見 search/suggest.js）；名稱表不進首頁的包，頁面閒置時
  * （requestIdleCallback，無此 API 時延一秒半）先載，聚焦時即可用；preload 設 false 則聚焦才載。
+ * 下拉的組、合併列與「看全部」列的規則見 search/suggest.js；組標題寫「共 N 筆」，合併列（同題多封）
+ * Enter 或點擊是展開、不是前往，各筆日期展開後各是一個選項。
  * full：{ label(q), to(q) }，末列文字與去處。query：檢索頁把網址上的詞傳進來預填。
  * 參照 phenom-renwen 的 components/renwen/HeaderSearch.vue（DESIGN.md「檢索框」一列）。
  */
@@ -65,21 +67,40 @@ function ensure() {
         loading = null;
       });
 }
-const options = computed(() =>
+const base = computed(() =>
   suggest(value.value, prepared.value ?? { variants: {}, groups: [] }, {
     limit: props.limit,
     full: props.full,
   }),
 );
+/* 合併列（同題多封）點開才列各筆日期；展開的鍵在查詢改變時清掉。 */
+const unfolded = ref(new Set<string>());
+watch(value, () => (unfolded.value = new Set()));
+const options = computed(() =>
+  base.value.flatMap((o: any) =>
+    o.merged && unfolded.value.has(o.key) ? [o, ...o.children] : [o],
+  ),
+);
+function toggleMerged(o: any) {
+  const next = new Set(unfolded.value);
+  if (next.has(o.key)) next.delete(o.key);
+  else next.add(o.key);
+  unfolded.value = next;
+}
 const showList = computed(() => open.value && options.value.length > 0);
 const heading = (i: number) =>
-  i > 0 && options.value[i - 1].group === options.value[i].group ? '' : options.value[i].group;
+  options.value[i].full || options.value[i].child
+    ? ''
+    : i > 0 && options.value[i - 1].group === options.value[i].group
+      ? ''
+      : options.value[i].group;
 const uid = `hs-${Math.random().toString(36).slice(2, 8)}`;
 const optId = (i: number) => `${uid}-opt-${i}`;
 
 function go(opt?: any) {
   const target = opt ?? options.value[options.value.length - 1];
   if (!target) return;
+  if (target.merged) return toggleMerged(target);
   open.value = false;
   mobileOpen.value = false;
   active.value = -1;
@@ -203,7 +224,8 @@ onBeforeUnmount(() => {
           v-if="heading(i)"
           role="presentation"
           class="mx-3.5 mb-0.5 mt-1.5 text-token-xs tracking-[0.12em] text-ink-faint"
-          >{{ heading(i) }}</li
+          >{{ heading(i)
+          }}<span class="ml-3 tabular-nums tracking-normal">共 {{ o.groupTotal }} 筆</span></li
         ><li
           :id="optId(i)"
           role="option"
@@ -212,6 +234,7 @@ onBeforeUnmount(() => {
             'flex cursor-pointer items-baseline gap-2.5 border-l-[3px] px-3.5 py-1 text-token-sm leading-normal',
             i === active ? 'border-accent bg-accent-soft' : 'border-transparent',
             o.full ? 'mt-1 border-t border-t-line-soft pt-2' : '',
+            o.child ? 'pl-8' : '',
           ]"
           @mousedown.prevent="go(o)"
           @mousemove="active = i"
@@ -219,7 +242,10 @@ onBeforeUnmount(() => {
             v-if="o.lead"
             class="whitespace-nowrap text-token-xs tabular-nums text-ink-faint"
             >{{ o.lead }}</span
-          ><span class="min-w-0 text-ink">{{ o.label }}</span
+          :aria-expanded="o.merged ? unfolded.has(o.key) : undefined"
+          ><span
+            :class="['min-w-0', o.more ? 'text-accent' : o.child ? 'tabular-nums text-ink-muted' : 'text-ink']"
+            >{{ o.label }}</span
           ><small class="ml-auto whitespace-nowrap text-token-xs text-ink-faint">{{
             o.sub
           }}</small></li

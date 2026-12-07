@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Info, X } from 'lucide-vue-next';
 import HoverCard from './HoverCard.vue';
@@ -11,9 +11,13 @@ import { percentOf, resultGroups, searchSource } from '../../search/index.js';
  * sources：全部來源（次序即結果的組序），各帶 id、label、hrefOf、contextOf、bytes（載入進度的分母）。
  * cache：createSourceCache 的回傳，由站給（模組層級，換頁回來不再載）。
  * widen：欄目範圍時頂端一行，可一鍵改在全站查（{ note, label, to }）。
- * 結果頂端第一眼是查詢本身（站主 12-07）：人物模式為大字人名、「人物」標籤、收發與提及筆數，
- * 稱呼只列前三個、其餘「等 N 個稱呼」點了展開；關鍵詞為「「詞」的檢索結果　共 N 筆」。兩者旁有清除鈕
- * （事件 clear）與 ⓘ，說明只在 ⓘ 裡（插槽 info 可換掉預設說明）。personName：人物資料載到之前先顯示的名字。
+ * 結果頂端第一眼是查詢本身（站主 12-07）：人物模式為大字人名、「人物」標籤、生卒年（人物資料有 years
+ * 才顯示）與 Wikidata 連結（有 wikidata 才顯示），稱呼只列前三個、其餘「等 N 個稱呼」點了展開；
+ * 關鍵詞為「「詞」的檢索結果　共 N 筆」。頂端的清除鈕（事件 clear）與 ⓘ（插槽 info 可換掉預設說明）
+ * 只在頁上沒有別的檢索框時留（showClear、showInfo，預設開）：函電頁的檢索框標籤已有 ×、框旁已有 ⓘ，
+ * 兩處重複（站主 12-08），該頁兩個都傳 false。人物模式頂端的收、發、提及篩選由插槽 person-facet
+ * 給（PersonRoleFacet），有此插槽時不再印預設的「收發人 N・正文提及 N」。
+ * personName：人物資料載到之前先顯示的名字。結果頁網址帶 #lsr-來源 時，該組載到後捲到位。
  * 初版寫於 phenom-zhujiahua 的 LayeredSearch.vue。
  */
 const props = withDefaults(
@@ -33,6 +37,8 @@ const props = withDefaults(
     widen?: { note?: string; label: string; to: any } | null;
     personName?: string;
     emptyLabel?: string;
+    showClear?: boolean;
+    showInfo?: boolean;
   }>(),
   {
     terms: () => [],
@@ -43,6 +49,8 @@ const props = withDefaults(
     perLayer: 5,
     widen: null,
     personName: '',
+    showClear: true,
+    showInfo: true,
     emptyLabel: '可以換一個寫法或較短的詞、改用異體字折合，或改查人物的本名、字號。',
   },
 );
@@ -149,6 +157,24 @@ const otherForms = computed(() =>
 const formsOpen = ref(false);
 const queryText = computed(() => props.terms.join(' '));
 defineExpose({ total, personInfo, toc });
+const slots = defineSlots<{ info?: () => any; empty?: () => any; 'person-facet'?: () => any }>();
+const wikidataHref = computed(() => {
+  const w = personInfo.value?.wikidata;
+  if (!w) return '';
+  return /^https?:/.test(w) ? w : `https://www.wikidata.org/wiki/${w}`;
+});
+/* 網址的 #lsr-來源：結果分組載到才有該錨點，載到之後捲一次。 */
+let hashDone = false;
+watch(shownGroups, async () => {
+  if (hashDone || typeof window === 'undefined' || !window.location.hash) return;
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id.startsWith('lsr-')) return;
+  await nextTick();
+  const el = document.getElementById(id);
+  if (!el) return;
+  hashDone = true;
+  el.scrollIntoView({ block: 'start' });
+});
 /* 頂端一行同一條基線：大字標題、標籤、筆數、ⓘ、× 以 items-baseline 排；圖示只有 15px，
    以小字的字高為準下移 0.15em，對齊小字的中線，不對齊大字（站主 12-08「歪歪扭扭」）。 */
 const ICON_BTN =
@@ -166,7 +192,21 @@ const LINK =
         ><span
           class="rounded-token-sm bg-accent-soft px-1.5 text-token-xs leading-[1.6] text-accent"
           >人物</span
-        ><span v-if="!pending.length" class="text-token-sm tabular-nums text-ink-muted"
+        ><span
+          v-if="personInfo?.years"
+          class="text-token-sm tabular-nums text-ink-muted"
+          >{{ personInfo.years }}</span
+        ><a
+          v-if="wikidataHref"
+          :href="wikidataHref"
+          rel="noopener"
+          target="_blank"
+          :class="LINK"
+          class="text-token-sm"
+          >Wikidata</a
+        ><span
+          v-if="!pending.length && !slots['person-facet']"
+          class="text-token-sm tabular-nums text-ink-muted"
           >收發人 {{ layerCount('parties') }}・正文提及 {{ layerCount('persons') }}</span
         ></template
       ><h2 v-else class="font-serif text-token-lg font-bold leading-snug text-ink"
@@ -175,8 +215,10 @@ const LINK =
           class="ml-3 font-sans text-token-sm font-normal tabular-nums text-ink-muted"
           >共 {{ total }} 筆</span
         ></h2
-      ><span class="inline-flex items-baseline gap-1 text-token-sm"
-        ><HoverCard label="這份結果怎麼排" :width="360" :class-name="ICON_BTN"
+      ><span
+        v-if="showInfo || showClear"
+        class="inline-flex items-baseline gap-1 text-token-sm"
+        ><HoverCard v-if="showInfo" label="這份結果怎麼排" :width="360" :class-name="ICON_BTN"
           ><Info :size="15" aria-hidden="true" class="translate-y-[0.15em]" /><template #card
             ><div class="space-y-2 text-token-xs leading-relaxed text-ink-muted"
               ><slot name="info"
@@ -188,8 +230,14 @@ const LINK =
               ></div
             ></template
           ></HoverCard
-        ><button type="button" :class="ICON_BTN" aria-label="清除檢索" @click="emit('clear')"
+        ><button
+          v-if="showClear"
+          type="button"
+          :class="ICON_BTN"
+          aria-label="清除檢索"
+          @click="emit('clear')"
           ><X :size="15" aria-hidden="true" class="translate-y-[0.15em]" /></button></span></header
+    ><div v-if="person && slots['person-facet']" class="mt-3"><slot name="person-facet" /></div
     ><p v-if="person && otherForms.length" class="mt-1 text-token-sm text-ink-muted"
       >也作{{ (formsOpen ? otherForms : otherForms.slice(0, 3)).join('、')
       }}<button

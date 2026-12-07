@@ -7,7 +7,7 @@ export function splitTerms(raw: unknown): string[];
 /** 語料：一筆一列，頂層 variants 與 persons（{ P 號: { name, forms } }）。 */
 export interface SearchCorpus {
   variants?: Record<string, string>;
-  persons?: Record<string, { name: string; forms: string[] }>;
+  persons?: Record<string, { name: string; forms: string[]; years?: string; wikidata?: string }>;
   records: Array<{
     id: string;
     title?: string;
@@ -21,7 +21,7 @@ export interface SearchCorpus {
 }
 export interface PreparedSource {
   id: string;
-  people: Record<string, { name: string; forms: string[] }>;
+  people: Record<string, { name: string; forms: string[]; years?: string; wikidata?: string }>;
   [key: string]: unknown;
 }
 export function prepareSource(id: string, corpus: SearchCorpus): PreparedSource;
@@ -83,12 +83,15 @@ export interface SuggestItem {
   label: string;
   sub?: string;
   lead?: string;
+  detail?: string;
   keys: string[];
   to: any;
 }
 export interface SuggestGroup {
   kind: string;
   label: string;
+  unit?: string;
+  all?: { label: string; to: (q: string) => any };
   items: SuggestItem[];
 }
 export interface SuggestOption {
@@ -99,6 +102,13 @@ export interface SuggestOption {
   lead: string;
   to: any;
   full?: boolean;
+  more?: boolean;
+  merged?: boolean;
+  child?: boolean;
+  key?: string;
+  groupTotal?: number;
+  unit?: string;
+  children?: SuggestOption[];
 }
 export function prepareSuggest(groups: SuggestGroup[], variants?: Record<string, string>): unknown;
 export function suggest(
@@ -112,3 +122,13 @@ export function readJsonWithProgress(
   onProgress?: (bytes: number) => void,
 ): Promise<any>;
 export function percentOf(received: number, total: number): number | null;
+
+export type PersonRole = 'recv' | 'send' | 'mention' | 'other';
+export const PERSON_ROLES: Array<{ value: PersonRole; label: string; hint: string }>;
+export function parseRoleParam(value: string | null | undefined): PersonRole[];
+export function roleParam(roles: PersonRole[]): string;
+export function matchesRoles(have: Iterable<PersonRole>, selected: PersonRole[]): boolean;
+export function countRoles(
+  items: Iterable<unknown>,
+  rolesOf: (item: any) => Iterable<PersonRole>,
+): Record<PersonRole, number>;

@@ -33,6 +33,7 @@ export { default as LayeredSearchResults } from './components/reading/LayeredSea
 export { default as LayeredSearchToc } from './components/reading/LayeredSearchToc.vue';
 export { default as YearRail } from './components/reading/YearRail.vue';
 export { default as RunningHead } from './components/reading/RunningHead.vue';
+export { default as PersonRoleFacet } from './components/reading/PersonRoleFacet.vue';
 export { default as PersonCard } from './components/reading/PersonCard.vue';
 export * from './search/index.js';
 export { default as AccordionItem } from './components/reading/AccordionItem.vue';

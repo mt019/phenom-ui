@@ -14,3 +14,4 @@ export {
 } from './layeredSearch.js';
 export { prepareSuggest, suggest } from './suggest.js';
 export { readJsonWithProgress, percentOf } from './corpusLoader.js';
+export { PERSON_ROLES, parseRoleParam, roleParam, matchesRoles, countRoles } from './personRoles.js';
