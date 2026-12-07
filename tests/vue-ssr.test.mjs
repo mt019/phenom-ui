@@ -159,3 +159,13 @@ test('ArticlePager：靠左、兩行、線條箭頭圖示，不含 ← → 與 t
   const Nav = await load('ArticleNav.vue');
   assert.doesNotMatch(await render(Nav, { homeHref: '/', homeLabel: '首頁' }), /[←→]|text-right/);
 });
+
+test('AppearanceMenu：窄螢幕只有線條圖示，無框無底，lg 以上才帶框與文字', async () => {
+  const Menu = await load('AppearanceMenu.vue');
+  const html = await render(Menu, {});
+  const cls = html.match(/<button[^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(!cls.includes('border') && !cls.includes('rounded-token-sm') && !cls.some((c) => /^(bg-|px-|py-)/.test(c)), cls.join(' '));
+  assert.ok(cls.includes('h-11') && cls.includes('w-11') && cls.includes('lg:border'));
+  assert.match(html, /aria-label="外觀"/);
+  assert.match(html, /<svg/);
+});

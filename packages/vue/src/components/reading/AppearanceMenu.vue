@@ -84,8 +84,10 @@ function paper(id: string) {
       @click="open = !open"
       :aria-expanded="open"
       aria-haspopup="true"
-      class="inline-flex items-center gap-1.5 rounded-token-sm border border-line-soft px-2 py-1 text-token-xs text-ink-muted transition-colors duration-fast hover:border-line hover:text-ink"
-      ><Palette :size="13" />{{ lang === 'en' ? 'Appearance' : '外觀' }}</button
+      :aria-label="lang === 'en' ? 'Appearance' : '外觀'"
+      class="phenom-appearance-button inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent lg:h-auto lg:w-auto lg:gap-1.5 lg:rounded-token-sm lg:border lg:border-line-soft lg:px-2 lg:py-1 lg:text-token-xs lg:hover:border-line lg:hover:text-ink"
+      ><Palette :size="20" aria-hidden="true" class="lg:hidden" /><Palette :size="13" aria-hidden="true" class="max-lg:hidden" /><span class="max-lg:hidden">{{ lang === 'en' ? 'Appearance' : '外觀' }}</span
+    ></button
     ><Teleport v-if="open" to="body"
       ><div
         ref="menu"
