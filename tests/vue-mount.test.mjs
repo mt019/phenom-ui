@@ -11,7 +11,8 @@ import test from 'node:test';
 await import('./helpers/vue-sfc-register.mjs');
 const { Window } = await import('happy-dom');
 const win = new Window({ url: 'http://localhost/', width: 1280, height: 800 });
-for (const key of ['window', 'document', 'navigator', 'history', 'location', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Event', 'KeyboardEvent', 'MouseEvent', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle']) {
+for (const key of ['window', 'document', 'navigator', 'history', 'location', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Event', 'KeyboardEvent', 'MouseEvent', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'MutationObserver', 'ResizeObserver', 'HTMLInputElement', 'HTMLButtonElement', 'DocumentFragment', 'CustomEvent', 'FocusEvent', 'PointerEvent', 'NodeFilter', 'HTMLElement', 'DOMRect', 'AbortController']) {
+  if (!(key in win) && key !== 'window') continue;
   Object.defineProperty(globalThis, key, { value: key === 'window' ? win : win[key], configurable: true, writable: true });
 }
 const live = [];
@@ -198,8 +199,10 @@ test('SiteHeader：預設吸頂、字級在外觀選單內、sticky=false 維持
   assert.equal(view.el.querySelectorAll('[aria-label="Font size"]').length, 0, '頂列本身不再單獨畫字級');
   [...view.el.querySelectorAll('button')].find((b) => /外觀/.test(b.textContent)).click();
   await settle();
-  const menu = document.body.querySelector('[role="menu"]');
+  await new Promise((r) => setTimeout(r, 120));
+  const menu = document.body.querySelector('[role="dialog"][aria-label="外觀"]');
   assert.ok(menu, '外觀選單開啟');
+  assert.equal(document.body.querySelector('[role="menu"]'), null, '內容是按鈕組，不標 role=menu');
   assert.match(menu.textContent, /字級/);
   menu.querySelector('[aria-label="Larger text"]').click();
   assert.equal(scales.length, 1);

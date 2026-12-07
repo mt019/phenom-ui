@@ -403,3 +403,114 @@ h1, h2, h3 {
     scroll-margin-top: calc(var(--site-header-h) + 1rem);
   }
 }
+
+/* 浮層元件（ui-vue 抽屜、對話框、彈出面板、下拉）的開合動作與焦點環。Reka UI 的 Presence 以
+   animation-name 判斷何時卸載，所以進出場用 keyframes，不用 transition。只動 opacity 與
+   transform；時長與曲線取 tokens.css 的 --dur-* 與步驟動畫規範（進場 ease-out，出場加速）。
+   prefers-reduced-motion 下 animation 設為 none，Presence 隨即卸載。 */
+@keyframes phenom-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes phenom-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes phenom-drawer-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+@keyframes phenom-drawer-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes phenom-drawer-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+}
+@keyframes phenom-drawer-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+@keyframes phenom-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes phenom-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@keyframes phenom-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes phenom-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.phenom-motion-overlay[data-state='open'] {
+  animation: phenom-fade-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.phenom-motion-overlay[data-state='closed'] {
+  animation: phenom-fade-out 140ms cubic-bezier(0.3, 0, 1, 1) forwards;
+}
+.phenom-motion-drawer[data-state='open'][data-side='left'] {
+  animation: phenom-drawer-in-left 280ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.phenom-motion-drawer[data-state='open'][data-side='right'] {
+  animation: phenom-drawer-in-right 280ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.phenom-motion-drawer[data-state='closed'][data-side='left'] {
+  animation: phenom-drawer-out-left 180ms cubic-bezier(0.3, 0, 1, 1) forwards;
+}
+.phenom-motion-drawer[data-state='closed'][data-side='right'] {
+  animation: phenom-drawer-out-right 180ms cubic-bezier(0.3, 0, 1, 1) forwards;
+}
+.phenom-motion-pop[data-state='open'] {
+  animation: phenom-pop-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.phenom-motion-pop[data-state='closed'] {
+  animation: phenom-pop-out 120ms cubic-bezier(0.3, 0, 1, 1) forwards;
+}
+.phenom-motion-sheet[data-state='open'] {
+  animation: phenom-sheet-in 280ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.phenom-motion-sheet[data-state='closed'] {
+  animation: phenom-sheet-out 160ms cubic-bezier(0.3, 0, 1, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phenom-motion-overlay,
+  .phenom-motion-drawer,
+  .phenom-motion-pop,
+  .phenom-motion-sheet {
+    animation: none !important;
+  }
+}
+
+/* 鍵盤焦點環：只在 focus-visible 出現，顏色取站的 accent，不加陰影或光暈。 */
+.phenom-focusable:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+.phenom-focusable-inset:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+}
