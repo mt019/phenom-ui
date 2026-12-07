@@ -49,6 +49,8 @@ const open = ref(false);
 const active = ref(-1);
 /* expanded：窄螢幕預設展開輸入列（全站檢索結果頁，頂列框就是該頁唯一的輸入；DESIGN.md「檢索框只出現一次」）。 */
 const mobileOpen = ref(props.expanded);
+/* 展開狀態的定位一律加 max-md: 前綴：寬螢幕本來就常駐在頂列，不可套窄螢幕的 fixed 定位。12-08 全站檢索頁
+   預設展開（expanded）時沒加前綴，寬螢幕上整個表單 fixed 到 top-12 左緣，蓋住左欄站名與眉標。 */
 const input = ref<HTMLInputElement>();
 const prepared = shallowRef<any>(null);
 let loading: Promise<void> | null = null;
@@ -154,7 +156,7 @@ onBeforeUnmount(() => {
       :class="[
         'items-center bg-surface-raised md:flex md:w-[24rem] md:max-w-full md:rounded-token-md md:border md:border-line md:focus-within:border-accent',
         mobileOpen
-          ? 'fixed inset-x-0 top-12 z-[41] flex border-b border-line px-4 py-1 max-md:bg-paper'
+          ? 'flex max-md:fixed max-md:inset-x-0 max-md:top-12 max-md:z-[41] max-md:border-b max-md:border-line max-md:bg-paper max-md:px-4 max-md:py-1'
           : 'hidden',
       ]"
       @submit.prevent="onSubmit"
@@ -193,7 +195,7 @@ onBeforeUnmount(() => {
       :class="[
         'z-[60] m-0 max-h-[70vh] list-none overflow-auto bg-surface-raised py-1.5 shadow-token-md ring-1 ring-line-soft',
         mobileOpen
-          ? 'fixed inset-x-0 top-[calc(3rem+46px)]'
+          ? 'absolute right-0 top-[calc(100%+6px)] w-[24rem] max-w-[90vw] rounded-token-md max-md:fixed max-md:inset-x-0 max-md:top-[calc(3rem+46px)] max-md:w-auto max-md:max-w-none max-md:rounded-none'
           : 'absolute right-0 top-[calc(100%+6px)] w-[24rem] max-w-[90vw] rounded-token-md',
       ]"
       ><template v-for="(o, i) in options" :key="i"

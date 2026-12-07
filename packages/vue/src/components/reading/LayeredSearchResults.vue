@@ -149,6 +149,8 @@ const otherForms = computed(() =>
 const formsOpen = ref(false);
 const queryText = computed(() => props.terms.join(' '));
 defineExpose({ total, personInfo, toc });
+/* 頂端一行同一條基線：大字標題、標籤、筆數、ⓘ、× 以 items-baseline 排；圖示只有 15px，
+   以小字的字高為準下移 0.15em，對齊小字的中線，不對齊大字（站主 12-08「歪歪扭扭」）。 */
 const ICON_BTN =
   'shrink-0 rounded-full p-1 text-ink-muted transition-colors duration-fast hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const LINK =
@@ -161,7 +163,8 @@ const LINK =
         ><h2 class="font-serif text-token-2xl font-bold leading-tight text-ink">{{
           personInfo?.name ?? personName ?? person
         }}</h2
-        ><span class="rounded-token-sm bg-accent-soft px-1.5 py-0.5 text-token-xs text-accent"
+        ><span
+          class="rounded-token-sm bg-accent-soft px-1.5 text-token-xs leading-[1.6] text-accent"
           >人物</span
         ><span v-if="!pending.length" class="text-token-sm tabular-nums text-ink-muted"
           >收發人 {{ layerCount('parties') }}・正文提及 {{ layerCount('persons') }}</span
@@ -172,9 +175,9 @@ const LINK =
           class="ml-3 font-sans text-token-sm font-normal tabular-nums text-ink-muted"
           >共 {{ total }} 筆</span
         ></h2
-      ><span class="flex items-center gap-1 self-center"
+      ><span class="inline-flex items-baseline gap-1 text-token-sm"
         ><HoverCard label="這份結果怎麼排" :width="360" :class-name="ICON_BTN"
-          ><Info :size="17" aria-hidden="true" /><template #card
+          ><Info :size="15" aria-hidden="true" class="translate-y-[0.15em]" /><template #card
             ><div class="space-y-2 text-token-xs leading-relaxed text-ink-muted"
               ><slot name="info"
                 ><p v-if="person"
@@ -186,7 +189,7 @@ const LINK =
             ></template
           ></HoverCard
         ><button type="button" :class="ICON_BTN" aria-label="清除檢索" @click="emit('clear')"
-          ><X :size="17" aria-hidden="true" /></button></span></header
+          ><X :size="15" aria-hidden="true" class="translate-y-[0.15em]" /></button></span></header
     ><p v-if="person && otherForms.length" class="mt-1 text-token-sm text-ink-muted"
       >也作{{ (formsOpen ? otherForms : otherForms.slice(0, 3)).join('、')
       }}<button
