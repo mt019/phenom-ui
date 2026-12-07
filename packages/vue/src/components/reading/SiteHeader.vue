@@ -19,7 +19,10 @@ defineProps<{
 }>(),
   { sticky: true },
 );
-const hidden = ref(false),
+const density = ref(0),
+  railCount = ref(0),
+  tools = ref<HTMLElement>(),
+  hidden = ref(false),
   past = ref(false),
   h1Text = ref(''),
   titleStyle = ref<Record<string, string>>({}),
@@ -62,8 +65,32 @@ watch(
     measure();
   },
 );
+// 目錄鈕的寬度計入頂列：兩顆放不下時合成一顆（density 2），由 MobileRail 讀取。
+const TOUCH = 44;
+function measureWidth() {
+  const width = row.value?.clientWidth ?? 0;
+  if (!width || !tools.value) return;
+  const slotEl = tools.value.querySelector<HTMLElement>('[data-phenom-mobile-rail-slot]');
+  const backEl = row.value?.firstElementChild as HTMLElement | null;
+  const base = tools.value.offsetWidth - (slotEl?.offsetWidth ?? 0);
+  const searchMin = props.search ? 120 : 0;
+  const pad = parseFloat(getComputedStyle(row.value!).paddingLeft) * 2 || 32;
+  const free = width - pad - (backEl?.offsetWidth ?? 0) - base - searchMin - 16;
+  const next = railCount.value > 1 && free < railCount.value * TOUCH ? 2 : 0;
+  if (next !== density.value) density.value = next;
+  window.dispatchEvent(new window.CustomEvent('phenom-header-change', { detail: { density: density.value } }));
+}
+function railChanged(e: any) {
+  railCount.value = Number(e.detail?.count ?? 0);
+  nextTick(measureWidth);
+}
 let cleanup = () => {};
 onMounted(() => {
+  railCount.value = Number(tools.value?.querySelector('[data-phenom-mobile-rail-slot]')?.getAttribute('data-rail-count') ?? 0);
+  measureWidth();
+  window.addEventListener('phenom-rail-change', railChanged);
+  window.addEventListener('resize', measureWidth);
+  document.fonts?.addEventListener?.('loadingdone', measureWidth);
   let last = window.scrollY,
     frame = 0;
   measure();
@@ -85,6 +112,9 @@ onMounted(() => {
   cleanup = () => {
     window.removeEventListener('scroll', scroll);
     window.removeEventListener('resize', measure);
+    window.removeEventListener('resize', measureWidth);
+    window.removeEventListener('phenom-rail-change', railChanged);
+    document.fonts?.removeEventListener?.('loadingdone', measureWidth);
     mo?.disconnect();
     cancelAnimationFrame(frame);
   };
@@ -93,6 +123,7 @@ onBeforeUnmount(() => cleanup());
 </script>
 <template>
   <div
+    :data-header-density="density"
     :class="[
       'mb-6',
       sticky
@@ -120,8 +151,8 @@ onBeforeUnmount(() => cleanup());
         v-if="search"
         class="min-w-0 flex-1 px-4 sm:px-8"
         ><div class="max-w-xl"><VNodeOutlet :content="search" /></div></div
-      ><span v-else class="flex-1" /><div class="flex items-center gap-2"
-        ><button
+      ><span v-else class="flex-1" /><div ref="tools" class="flex items-center gap-2"
+        ><span data-phenom-mobile-rail-slot class="flex items-center lg:hidden" /><button
           v-if="onLangChange"
           type="button"
           @click="onLangChange(lang === 'en' ? 'zh' : 'en')"

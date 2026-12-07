@@ -1,14 +1,40 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { List, PanelRight, X } from 'lucide-vue-next';
 import VNodeOutlet from './VNodeOutlet';
 const props = withDefaults(defineProps<{ panels?: any[] }>(), { panels: () => [] }),
   openKey = ref<string | null>(null),
   panel = ref<HTMLElement>(),
   dialog = ref<HTMLElement>();
+// 工具列鈕進 SiteHeader 右側的 [data-phenom-mobile-rail-slot]；頁面沒有 SiteHeader 時，
+// 掛載後在正文頂端放一排普通文字鈕。伺服器端與水合前都不輸出，畫面底部沒有浮動元素。
+const slot = ref<HTMLElement | null>(null),
+  mounted = ref(false),
+  combined = ref(false);
 const list = computed(() => props.panels.filter((p) => p && p.content)),
   open = computed(() => list.value.find((p) => p.key === openKey.value));
 let cleanup = () => {};
+function density(event?: any) {
+  const value = event?.detail?.density ?? slot.value?.closest('[data-header-density]')?.getAttribute('data-header-density');
+  combined.value = Number(value ?? 0) >= 2 && list.value.length > 1;
+}
+function announce() {
+  slot.value?.setAttribute('data-rail-count', String(list.value.length));
+  window.dispatchEvent(new window.CustomEvent('phenom-rail-change', { detail: { count: list.value.length } }));
+}
+onMounted(() => {
+  slot.value = document.querySelector('[data-phenom-mobile-rail-slot]');
+  mounted.value = true;
+  window.addEventListener('phenom-header-change', density);
+  announce();
+  density();
+  watch(() => list.value.length, () => { announce(); density(); });
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('phenom-header-change', density);
+  slot.value?.removeAttribute('data-rail-count');
+  if (typeof window !== 'undefined') window.dispatchEvent(new window.CustomEvent('phenom-rail-change', { detail: { count: 0 } }));
+});
 watch(open, async (value) => {
   cleanup();
   cleanup = () => {};
@@ -56,23 +82,39 @@ function click(e: MouseEvent) {
 </script>
 <template>
   <template v-if="list.length"
+    ><Teleport v-if="slot" :to="slot"
+      ><button
+        v-if="combined"
+        type="button"
+        class="phenom-rail-button inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent"
+        :aria-label="list.map((p) => p.label).join('、')"
+        :aria-expanded="!!open"
+        @click="openKey = list[0].key"
+        ><List :size="20" aria-hidden="true" /></button
+      ><template v-else
+        ><button
+          v-for="p in list"
+          :key="p.key"
+          type="button"
+          class="phenom-rail-button inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent"
+          :aria-label="p.label"
+          :title="p.label"
+          :aria-expanded="openKey === p.key"
+          @click="openKey = p.key"
+          ><component :is="p.side === 'right' ? PanelRight : List" :size="20" aria-hidden="true" /></button></template></Teleport
     ><div
-      class="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 flex items-stretch overflow-hidden rounded-full border border-line bg-paper/95 text-token-sm text-ink shadow-sm backdrop-blur-sm lg:hidden"
+      v-else-if="mounted"
+      class="mb-4 flex gap-5 text-token-sm text-ink-muted lg:hidden"
       role="toolbar"
       aria-label="頁面導覽"
       ><button
-        v-for="(p, i) in list"
+        v-for="p in list"
         :key="p.key"
         type="button"
-        @click="openKey = p.key"
+        class="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-accent"
         :aria-expanded="openKey === p.key"
-        :class="[
-          'inline-flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 transition-colors duration-fast hover:text-accent',
-          i > 0 ? 'border-l border-line-soft' : '',
-        ]"
-        ><component :is="p.side === 'right' ? PanelRight : List" :size="16" aria-hidden="true" />{{
-          p.label
-        }}</button
+        @click="openKey = p.key"
+        >{{ p.label }}</button
       ></div
     ><div
       v-if="open"
@@ -95,7 +137,16 @@ function click(e: MouseEvent) {
         ]"
         ><div
           class="flex shrink-0 items-center justify-between border-b border-line-soft px-4 py-2.5"
-          ><span class="text-token-sm text-ink-muted">{{ open.label }}</span
+          ><span v-if="!combined" class="text-token-sm text-ink-muted">{{ open.label }}</span
+          ><div v-else class="flex gap-4" role="group" aria-label="導覽範圍"
+            ><button
+              v-for="p in list"
+              :key="p.key"
+              type="button"
+              :aria-pressed="openKey === p.key"
+              :class="['min-h-11 text-token-sm transition-colors duration-fast', openKey === p.key ? 'text-accent' : 'text-ink-muted hover:text-accent']"
+              @click="openKey = p.key"
+              >{{ p.label }}</button></div
           ><button
             type="button"
             @click="openKey = null"

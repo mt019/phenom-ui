@@ -126,3 +126,36 @@ test('HoverCard：模板寫 class 落在標記上', async () => {
   assert.match(html, /<span class="spec-term" role="button" tabindex="0" aria-label="還原燒是什麼"|<span[^>]*class="spec-term"/);
   assert.match(html, />還原燒<\/span>/);
 });
+
+test('MobileRail 伺服器端不輸出畫面底部的 fixed 膠囊', async () => {
+  const MobileRail = await load('MobileRail.vue');
+  const html = await render(MobileRail, { panels: [{ key: 'nav', side: 'left', label: '各集', content: h('p', '目次') }, { key: 'toc', side: 'right', label: '本集小節', content: h('p', '小節') }] });
+  assert.doesNotMatch(html, /fixed|bottom-|rounded-full|backdrop-blur|role="toolbar"/);
+  const Article = await load('ArticleLayout.vue');
+  const page = await render(Article, { title: '測試', nav: h('p', '目次'), aside: h('p', '側') });
+  assert.doesNotMatch(page, /fixed bottom|rounded-full border|backdrop-blur/);
+  assert.doesNotMatch(page, /pb-20/);
+});
+
+test('SiteHeader 右側有目錄鈕的 slot 與密度屬性', async () => {
+  const SiteHeader = await load('SiteHeader.vue');
+  const html = await render(SiteHeader, { back: { href: '/', label: '' } });
+  assert.match(html, /data-phenom-mobile-rail-slot/);
+  assert.match(html, /data-header-density="0"/);
+});
+
+test('ArticlePager：靠左、兩行、線條箭頭圖示，不含 ← → 與 text-right', async () => {
+  const Pager = await load('ArticlePager.vue');
+  const html = await render(Pager, {
+    prev: { to: '/ep/1', prefix: 'EP143', title: '上一集的標題' },
+    next: { to: '/ep/3', label: '下一集', prefix: 'EP145', title: '下一集的標題' },
+  });
+  assert.doesNotMatch(html, /[←→]|text-right|justify-between|text-center/);
+  assert.match(html, /上一篇/);
+  assert.match(html, /下一集/);
+  assert.match(html, /EP145/);
+  assert.match(html, /<svg/);
+  assert.doesNotMatch(await render(Pager, {}), /<nav/);
+  const Nav = await load('ArticleNav.vue');
+  assert.doesNotMatch(await render(Nav, { homeHref: '/', homeLabel: '首頁' }), /[←→]|text-right/);
+});

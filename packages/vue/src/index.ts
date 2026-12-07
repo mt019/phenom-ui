@@ -17,6 +17,7 @@ export { default as FilterBar } from './components/reading/FilterBar.vue';
 export { default as SectionLink } from './components/reading/SectionLink.vue';
 export { default as ArticleMeta } from './components/reading/ArticleMeta.vue';
 export { default as ArticleNav } from './components/reading/ArticleNav.vue';
+export { default as ArticlePager } from './components/reading/ArticlePager.vue';
 export { default as Prose } from './components/reading/Prose.vue';
 export { default as AnnotatedHtml } from './components/reading/AnnotatedHtml.vue';
 export { default as ScrollToTop } from './components/reading/ScrollToTop';
