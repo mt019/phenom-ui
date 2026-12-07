@@ -10,7 +10,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: number] }>();
 const current = computed(() => props.modelValue ?? props.scale ?? 1);
 const index = computed(() => FONT_SCALES.findIndex((value) => value === current.value));
 const button =
-  'px-2 py-1 transition-colors duration-fast hover:text-ink disabled:opacity-40 disabled:hover:text-ink-muted';
+  'phenom-focusable-inset px-2 py-1 transition-colors duration-fast hover:text-ink disabled:opacity-40 disabled:hover:text-ink-muted';
 function change(value: number) {
   emit('update:modelValue', value);
   props.onChange?.(value);

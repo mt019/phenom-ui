@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onBeforeUnmount, ref, watch, type CSSProperties } from 'vue';
+import { onMounted, ref } from 'vue';
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { Palette } from 'lucide-vue-next';
 import FontSizeControl from '../FontSizeControl.vue';
 import {
@@ -11,62 +12,13 @@ import {
   setSiteTexture,
 } from '../../../core/styles/palettes.js';
 defineProps<{ lang?: string; scale?: number; onScaleChange?: (v: number) => void }>();
+// 定位、碰撞翻轉、Esc、外點關閉與回焦由 Reka UI Popover 處理。
 const open = ref(false),
   palette = ref(''),
-  texture = ref(''),
-  root = ref<HTMLElement>(),
-  menu = ref<HTMLElement>();
-const position = ref<CSSProperties>({});
-let frame = 0;
-function place() {
-  if (!open.value || !root.value) return;
-  const anchor = root.value.getBoundingClientRect(),
-    gap = 8,
-    width = Math.min(272, Math.max(0, window.innerWidth - gap * 2));
-  const height = menu.value?.offsetHeight ?? 0;
-  const left = Math.max(gap, Math.min(anchor.right - width, window.innerWidth - width - gap));
-  const below = anchor.bottom + 6;
-  const top =
-    height && below + height > window.innerHeight - gap
-      ? Math.max(gap, Math.min(anchor.top - height - 6, window.innerHeight - height - gap))
-      : Math.max(gap, below);
-  position.value = {
-    position: 'fixed',
-    left: `${left}px`,
-    top: `${top}px`,
-    width: `${width}px`,
-    maxHeight: 'calc(100dvh - 16px)',
-    overflowY: 'auto',
-  };
-}
-function close(e: Event) {
-  if (e instanceof KeyboardEvent) {
-    if (e.key === 'Escape') open.value = false;
-  } else if (!root.value?.contains(e.target as Node) && !menu.value?.contains(e.target as Node))
-    open.value = false;
-}
-watch(open, async (value) => {
-  cancelAnimationFrame(frame);
-  if (!value) return;
-  place();
-  await nextTick();
-  place();
-  frame = requestAnimationFrame(place);
-});
+  texture = ref('');
 onMounted(() => {
   palette.value = getSitePaletteId();
   texture.value = getSiteTextureId();
-  document.addEventListener('pointerdown', close);
-  document.addEventListener('keydown', close);
-  window.addEventListener('resize', place);
-  window.addEventListener('scroll', place, true);
-});
-onBeforeUnmount(() => {
-  cancelAnimationFrame(frame);
-  document.removeEventListener('pointerdown', close);
-  document.removeEventListener('keydown', close);
-  window.removeEventListener('resize', place);
-  window.removeEventListener('scroll', place, true);
 });
 function color(id: string) {
   setSitePalette(id);
@@ -78,22 +30,21 @@ function paper(id: string) {
 }
 </script>
 <template>
-  <div ref="root" class="relative"
-    ><button
-      type="button"
-      @click="open = !open"
-      :aria-expanded="open"
-      aria-haspopup="true"
+  <PopoverRoot v-model:open="open"
+    ><PopoverTrigger
       :aria-label="lang === 'en' ? 'Appearance' : '外觀'"
-      class="phenom-appearance-button inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent lg:h-auto lg:w-auto lg:gap-1.5 lg:rounded-token-sm lg:border lg:border-line-soft lg:px-2 lg:py-1 lg:text-token-xs lg:hover:border-line lg:hover:text-ink"
+      class="phenom-appearance-button phenom-focusable inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors duration-fast hover:text-accent lg:h-auto lg:w-auto lg:gap-1.5 lg:rounded-token-sm lg:border lg:border-line-soft lg:px-2 lg:py-1 lg:text-token-xs lg:hover:border-line lg:hover:text-ink"
       ><Palette :size="20" aria-hidden="true" class="lg:hidden" /><Palette :size="13" aria-hidden="true" class="max-lg:hidden" /><span class="max-lg:hidden">{{ lang === 'en' ? 'Appearance' : '外觀' }}</span
-    ></button
-    ><Teleport v-if="open" to="body"
-      ><div
-        ref="menu"
-        :style="position"
-        class="z-50 w-[17rem] rounded-token-md border border-line-soft bg-paper p-3 shadow-token-sm"
-        role="menu"
+    ></PopoverTrigger
+    ><PopoverPortal
+      ><PopoverContent
+        side="bottom"
+        align="end"
+        :side-offset="6"
+        :collision-padding="8"
+        :aria-label="lang === 'en' ? 'Appearance' : '外觀'"
+        class="phenom-motion-pop z-50 w-[17rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-token-md border border-line-soft bg-paper p-3 shadow-token-sm focus:outline-none"
+        style="max-height: var(--reka-popover-content-available-height)"
         ><template v-if="onScaleChange"
           ><p class="mb-2 font-accent text-token-xs uppercase tracking-[0.12em] text-ink-faint">{{
             lang === 'en' ? 'Text size' : '字級'
@@ -112,7 +63,7 @@ function paper(id: string) {
             :title="p.name"
             :aria-label="p.name"
             :aria-pressed="palette === p.id"
-            class="h-6 w-6 rounded-full border transition-transform duration-fast hover:scale-110"
+            class="phenom-focusable h-6 w-6 rounded-full border transition-transform duration-fast hover:scale-110"
             :style="{
               backgroundColor: p.vars.accent,
               borderColor: palette === p.id ? 'var(--c-ink)' : 'var(--c-line-soft)',
@@ -129,15 +80,14 @@ function paper(id: string) {
             @click="paper(t.id)"
             :title="t.story"
             :aria-pressed="texture === t.id"
-            class="rounded-token-sm border px-2 py-1 text-token-xs transition-colors duration-fast"
+            class="phenom-focusable rounded-token-sm border px-2 py-1 text-token-xs transition-colors duration-fast"
             :style="{
               borderColor: texture === t.id ? 'var(--c-ink)' : 'var(--c-line-soft)',
               color: texture === t.id ? 'var(--c-ink)' : 'var(--c-ink-faint)',
             }"
             >{{ t.name }}</button
           ></div
-        ></div
-      ></Teleport
-    ></div
-  >
+      ></PopoverContent
+    ></PopoverPortal
+  ></PopoverRoot>
 </template>
