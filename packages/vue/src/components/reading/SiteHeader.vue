@@ -29,6 +29,7 @@ const density = ref(0),
   past = ref(false),
   h1Text = ref(''),
   titleStyle = ref<Record<string, string>>({}),
+  searchStyle = ref<Record<string, string>>({}),
   row = ref<HTMLElement>(),
   tools = ref<HTMLElement>(),
   searchBox = ref<HTMLElement>(),
@@ -83,6 +84,23 @@ function measureWidth() {
   if (next === 0 && searchExpanded.value) searchExpanded.value = false;
 }
 
+// 頂列各項對齊頁面的欄（2026-12-07 站主：「檢索框要不要設計某種對齊」「沒有重心」）：桌機寬度
+// 且頂列未收窄時，檢索欄左緣對齊正文欄左緣（main h1 的左緣），與 VitePress、Docusaurus 等文件站
+// 頂列對齊正文欄的作法相同；窄螢幕、收窄或無 h1 時清掉，回到靠右（ml-auto）。h1 的位置不受檢索欄
+// 影響，這裡改 margin 不會再觸發自己。
+function alignSearch(r: DOMRect | null) {
+  const box = searchBox.value;
+  const parent = box?.parentElement;
+  if (!box || !parent || !r || r.width === 0 || density.value > 0 || window.innerWidth < 1024) {
+    if (Object.keys(searchStyle.value).length) searchStyle.value = {};
+    return;
+  }
+  const pr = parent.getBoundingClientRect();
+  const pad = parseFloat(getComputedStyle(parent).paddingLeft) || 0;
+  const offset = Math.round(r.left - (pr.left + pad));
+  const next = offset > 0 ? { marginLeft: `${offset}px`, width: 'fit-content' } : {};
+  if (next.marginLeft !== searchStyle.value.marginLeft) searchStyle.value = next;
+}
 function measure() {
   publishHeaderHeight();
   const found = document.querySelector('main h1');
@@ -97,10 +115,12 @@ function measure() {
   h1Text.value = h1?.textContent?.trim() ?? '';
   if (!h1) {
     past.value = window.scrollY > 160;
+    alignSearch(null);
     return;
   }
   const r = h1.getBoundingClientRect();
   past.value = r.bottom < 48;
+  alignSearch(r);
   const host = row.value?.getBoundingClientRect();
   // 篇名右緣止於右側第一個看得見的控制項（search 欄內容或外觀鈕）左緣前 16px；控制項不再為篇名讓位
   // （2026-11-17：窄螢幕篇名不顯示，外觀鈕卻跟著淡出，頂列只剩空條）。
@@ -230,7 +250,7 @@ onBeforeUnmount(() => { cleanup(); document.documentElement.style.removeProperty
       ><div
         v-if="search"
         :class="['phenom-header-search flex-1 px-4 sm:px-8', home ? 'min-w-fit' : 'min-w-0', {'is-compact':density>0,'is-open':searchExpanded}]"
-        ><div ref="searchBox" class="max-w-xl"><VNodeOutlet :content="search" /></div></div
+        ><div ref="searchBox" class="ml-auto max-w-xl" :style="searchStyle"><VNodeOutlet :content="search" /></div></div
       ><span v-else class="flex-1" /><div ref="tools" class="relative z-10 flex items-center gap-1 bg-paper"
         ><span data-phenom-mobile-rail-slot class="flex items-center lg:hidden" /><button v-if="search && density" type="button" class="phenom-header-search-toggle" aria-label="搜尋" :aria-expanded="searchExpanded" @click="searchExpanded=!searchExpanded"><Search :size="18" /></button><button
           v-if="onLangChange"
