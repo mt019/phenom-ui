@@ -10,7 +10,7 @@ import {
   getSiteTextureId,
   setSiteTexture,
 } from '../../../core/styles/palettes.js';
-defineProps<{ lang?: string; scale?: number; onScaleChange?: (v: number) => void }>();
+defineProps<{ lang?: string; scale?: number; onScaleChange?: (v: number) => void; compact?: boolean }>();
 const open = ref(false),
   palette = ref(''),
   texture = ref(''),
@@ -84,8 +84,11 @@ function paper(id: string) {
       @click="open = !open"
       :aria-expanded="open"
       aria-haspopup="true"
-      class="inline-flex items-center gap-1.5 rounded-token-sm border border-line-soft px-2 py-1 text-token-xs text-ink-muted transition-colors duration-fast hover:border-line hover:text-ink"
-      ><Palette :size="13" />{{ lang === 'en' ? 'Appearance' : '外觀' }}</button
+      data-appearance-trigger
+      :aria-label="lang === 'en' ? 'Appearance' : '外觀'"
+      :class="{ 'is-compact': compact }"
+      class="phenom-appearance-trigger inline-flex items-center gap-1.5 rounded-token-sm border border-line-soft px-2 py-1 text-token-xs text-ink-muted transition-colors duration-fast hover:border-line hover:text-ink"
+      ><Palette :size="compact ? 18 : 13" /><span :class="{ 'sr-only': compact }">{{ lang === 'en' ? 'Appearance' : '外觀' }}</span></button
     ><Teleport v-if="open" to="body"
       ><div
         ref="menu"
@@ -139,3 +142,7 @@ function paper(id: string) {
     ></div
   >
 </template>
+
+<style>
+.phenom-appearance-trigger.is-compact { height:44px; width:44px; min-width:44px; padding:0; justify-content:center; border-color:transparent; }
+</style>

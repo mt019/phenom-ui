@@ -65,7 +65,7 @@ const panels = computed(() =>
   <div
     :class="[
       'mx-auto grid grid-cols-[minmax(0,1fr)] gap-10 px-4 sm:px-6 lg:px-10 xl:px-16 lg:gap-12',
-      panels.length ? 'pb-20 lg:pb-0' : '',
+      panels.length ? 'pb-[calc(var(--mobile-rail-h,3.5rem)+1rem)] lg:pb-0' : '',
       reserve && wideContent ? 'max-w-[96rem]' : 'max-w-[86rem]',
       reserve && wideContent
         ? 'lg:grid-cols-[15rem_minmax(0,61rem)_14rem]'

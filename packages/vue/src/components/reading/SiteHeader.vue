@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import BackLink from './BackLink.vue';
 import AppearanceMenu from './AppearanceMenu.vue';
 import VNodeOutlet from './VNodeOutlet';
+import { Search } from 'lucide-vue-next';
 const props = withDefaults(
 defineProps<{
   back?: any;
@@ -20,7 +21,8 @@ defineProps<{
 }>(),
   { sticky: true },
 );
-const hidden = ref(false),
+const density = ref(0), searchExpanded = ref(false);
+const headerEl = ref<HTMLElement>(), hidden = ref(false),
   past = ref(false),
   h1Text = ref(''),
   titleStyle = ref<Record<string, string>>({}),
@@ -37,7 +39,42 @@ const isAbsolute = (href: string) => /^[a-z][a-z\d+.-]*:/i.test(href) || href.st
 let h1: Element | null = null,
   mo: MutationObserver | undefined;
 // 頁面主標題取 main 內第一個 h1；捲出頂列之後，頂列顯示它的文字，位置對齊正文欄左緣。
+function publishHeaderHeight() {
+  const mobile = window.matchMedia('(max-width: 1023px)').matches;
+  const height = mobile && hidden.value ? 0 : (headerEl.value?.offsetHeight ?? row.value?.offsetHeight ?? 48);
+  document.documentElement.style.setProperty('--site-header-visible-h', `${height}px`);
+  window.dispatchEvent(new window.CustomEvent('phenom-header-change', { detail: { visibleHeight: height, density: density.value } }));
+}
+watch(hidden, () => { if (typeof window !== 'undefined') publishHeaderHeight(); });
+watch(density, async () => { await nextTick(); publishHeaderHeight(); });
+function measureWidth() {
+  const width = row.value?.clientWidth ?? 0;
+  if (!width) return;
+  const font = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+  const homeNode: Element | undefined = homeEl.value?.$el ?? homeEl.value;
+  let title = 0;
+  if (homeNode) {
+    const range = document.createRange(); range.selectNodeContents(homeNode);
+    title = range.getBoundingClientRect().width;
+  }
+  const count = Number(tools.value?.querySelector('[data-rail-count]')?.getAttribute('data-rail-count') ?? 0);
+  const touch = 44;
+  const backWidth = props.back === null ? 0 : 24;
+  const normalPad = font * (props.width === 'prose' ? (innerWidth>=640?3:2) : innerWidth>=1280?8:innerWidth>=1024?5:innerWidth>=640?3:2);
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  const trigger = tools.value?.querySelector('[data-appearance-trigger]');
+  if (context && trigger) context.font = window.getComputedStyle(trigger).font;
+  const appearance = (context?.measureText(props.lang === 'en' ? 'Appearance' : '外觀').width ?? 28) + 37;
+  const language = props.onLangChange ? 32 : 0;
+  const searchWidth = props.search ? Math.max(120,searchBox.value?.scrollWidth ?? 0) + 32 : 0;
+  const full = normalPad + backWidth + title + appearance + count*touch + language + searchWidth + font*3.75 + 8;
+  const compact = 16 + backWidth + title + 44 + count*touch + language + (props.search?44:0) + 24 + 8;
+  density.value = full <= width ? 0 : compact <= width ? 1 : 2;
+}
+
 function measure() {
+  publishHeaderHeight();
   const found = document.querySelector('main h1');
   if (found !== h1) {
     mo?.disconnect();
@@ -92,13 +129,19 @@ let cleanup = () => {};
 onMounted(() => {
   let last = window.scrollY,
     frame = 0;
+  measureWidth();
   measure();
+  const toolsMutation = typeof MutationObserver === 'function' ? new MutationObserver(measureWidth) : null;
+  if (tools.value) toolsMutation?.observe(tools.value, { childList:true, subtree:true, characterData:true });
+  const headerResize = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(() => { measureWidth(); publishHeaderHeight(); }) : null;
+  if (headerEl.value) headerResize?.observe(headerEl.value);
   function scroll() {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       measure();
       const y = window.scrollY;
+      if (searchExpanded.value) { hidden.value=false; last=y; return; }
       if (y < 64) hidden.value = false;
       else if (y > last + 4) hidden.value = true;
       else if (y < last - 8) hidden.value = false;
@@ -107,20 +150,27 @@ onMounted(() => {
     });
   }
   window.addEventListener('scroll', scroll, { passive: true });
-  window.addEventListener('resize', measure);
+  const resizeHeader = () => { measureWidth(); measure(); };
+  window.addEventListener('resize', resizeHeader);
+  document.fonts?.addEventListener('loadingdone', measureWidth);
   cleanup = () => {
     window.removeEventListener('scroll', scroll);
-    window.removeEventListener('resize', measure);
+    window.removeEventListener('resize', resizeHeader);
+    document.fonts?.removeEventListener('loadingdone', measureWidth);
+    toolsMutation?.disconnect();
     mo?.disconnect();
+    headerResize?.disconnect();
     cancelAnimationFrame(frame);
   };
 });
-onBeforeUnmount(() => cleanup());
+onBeforeUnmount(() => { cleanup(); document.documentElement.style.removeProperty('--site-header-visible-h'); });
 </script>
 <template>
   <div
+    ref="headerEl"
+    :data-header-density="density"
     :class="[
-      'mb-6',
+      'mb-6 phenom-site-header',
       sticky
         ? `phenom-site-header--sticky bg-paper max-lg:sticky max-lg:top-0 max-lg:z-40 max-lg:transition-transform max-lg:duration-200 lg:sticky lg:top-0 lg:z-40 lg:border-b lg:border-line-soft ${hidden ? 'max-lg:-translate-y-full' : ''}`
         : `max-lg:sticky max-lg:top-0 max-lg:z-40 max-lg:bg-paper max-lg:transition-transform max-lg:duration-200 ${hidden ? 'max-lg:-translate-y-full' : ''}`,
@@ -128,13 +178,13 @@ onBeforeUnmount(() => cleanup());
     ><div
       ref="row"
       :class="[
-        'relative mx-auto flex items-center justify-between gap-4',
+        'phenom-header-row relative mx-auto flex items-center justify-between gap-4',
         sticky ? 'h-12' : 'py-2',
         width === 'prose'
           ? 'px-4 sm:px-6 max-w-[52rem]'
           : 'px-4 sm:px-6 lg:px-10 xl:px-16 max-w-[86rem]',
       ]"
-      ><BackLink :back="back" :index-href="backIndexHref" /><component
+      ><BackLink class="phenom-header-back" :back="back" :index-href="backIndexHref" /><component
         v-if="home"
         ref="homeEl"
         :is="isAbsolute(home.href) ? 'a' : RouterLink"
@@ -156,18 +206,42 @@ onBeforeUnmount(() => cleanup());
         >{{ currentTitle || h1Text }}</button
       ><div
         v-if="search"
-        :class="['flex-1 px-4 sm:px-8', home ? 'min-w-fit' : 'min-w-0']"
+        :class="['phenom-header-search flex-1 px-4 sm:px-8', home ? 'min-w-fit' : 'min-w-0', {'is-compact':density>0,'is-open':searchExpanded}]"
         ><div ref="searchBox" class="max-w-xl"><VNodeOutlet :content="search" /></div></div
-      ><span v-else class="flex-1" /><div ref="tools" class="relative z-10 flex items-center gap-2 bg-paper"
-        ><button
+      ><span v-else class="flex-1" /><div ref="tools" class="relative z-10 flex items-center gap-1 bg-paper"
+        ><span data-phenom-mobile-rail-slot class="flex items-center lg:hidden" /><button v-if="search && density" type="button" class="phenom-header-search-toggle" aria-label="搜尋" :aria-expanded="searchExpanded" @click="searchExpanded=!searchExpanded"><Search :size="18" /></button><button
           v-if="onLangChange"
           type="button"
           @click="onLangChange(lang === 'en' ? 'zh' : 'en')"
           class="text-token-xs text-ink-muted"
           >{{ lang === 'en' ? '中文' : 'EN' }}</button
         ><AppearanceMenu
+          :compact="density > 0"
           :lang="lang"
           :scale="scale"
           :on-scale-change="onScaleChange" /></div></div
-  ></div>
+    ><div data-phenom-header-secondary-slot class="bg-paper" /></div>
 </template>
+
+<style>
+.phenom-site-header[data-header-density="1"] .phenom-header-row,
+.phenom-site-header[data-header-density="2"] .phenom-header-row { gap:4px; padding-inline:8px; height:48px; }
+.phenom-site-header[data-header-density="1"] .phenom-site-header__home,
+.phenom-site-header[data-header-density="2"] .phenom-site-header__home { margin-left:0; max-width:none; flex:1 1 auto; }
+.phenom-site-header[data-header-density="1"] .phenom-header-back,
+.phenom-site-header[data-header-density="2"] .phenom-header-back { max-width:24px; width:24px; flex:0 0 24px; margin:0; padding:0; overflow:hidden; white-space:nowrap; }
+.phenom-site-header[data-header-density="1"] .phenom-header-row > span.flex-1,
+.phenom-site-header[data-header-density="2"] .phenom-header-row > span.flex-1 { display:none; }
+.phenom-site-header[data-header-density="1"] [data-phenom-mobile-rail-slot] button,
+.phenom-site-header[data-header-density="2"] [data-phenom-mobile-rail-slot] button { min-width:44px; min-height:44px; width:44px; padding:0; }
+.phenom-header-search-toggle { display:flex; justify-content:center; align-items:center; height:44px; width:44px; flex:none; color:var(--c-ink-muted); }
+.phenom-header-search.is-compact { display:none; position:absolute; top:100%; left:8px; right:8px; min-width:0; padding:8px; background:var(--c-paper); border-bottom:1px solid var(--c-line); z-index:45; }
+.phenom-header-search.is-compact.is-open { display:block; }
+</style>
+
+<style>
+.phenom-site-header[data-header-density="1"] .phenom-header-back a,
+.phenom-site-header[data-header-density="2"] .phenom-header-back a { display:flex; align-items:center; width:24px; height:44px; font-size:16px; white-space:nowrap; }
+.phenom-site-header[data-header-density="1"] .phenom-site-header__home,
+.phenom-site-header[data-header-density="2"] .phenom-site-header__home { height:44px; line-height:44px; }
+</style>
