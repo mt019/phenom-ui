@@ -88,3 +88,83 @@ test('learning playback uses measured pauses, stops one sentence, advances and r
   assert.equal(audio.currentTime,9.6,'repeat returns to selected sentence at its measured pause');assert.ok(plays>before,'repeat resumes after the precise seek settles');
   app.unmount();root.remove();await settle();
 });
+
+test('whole recordings retain their tail and use native EOF for single, repeat and continuous modes', async () => {
+  history.replaceState(null, '', '/fsi/001/');
+  for (const mode of ['single', 'repeat', 'continuous']) {
+    let pauses = 0;
+    win.HTMLMediaElement.prototype.play = async function () { plays++; this.dispatchEvent(new win.Event('play')); };
+    win.HTMLMediaElement.prototype.pause = function () { pauses++; this.dispatchEvent(new win.Event('pause')); };
+    const root = document.createElement('main');
+    root.id = 'whole-file-root';
+    root.innerHTML = '<span id="full-recording" data-cue>Recording.</span>';
+    document.body.appendChild(root);
+    const mount = document.createElement('div');root.appendChild(mount);
+    const handle = ref();
+    // The catalog duration/cue boundary is deliberately shorter than native media.
+    const app = createApp({ render: () => h(Player, {
+      ref: handle, src: '/full-recording.mp3', duration: 5, learning: true,
+      wholeFile: true, singleLabel: '單項', initialMode: mode, scope: '#whole-file-root',
+      cues: [{ id: 'full', anchor: 'full-recording', start: 0, end: 5, stopAt: 5 }],
+    }) });
+    app.mount(mount);await settle();
+    const audio = root.querySelector('audio');
+    Object.defineProperty(audio, 'duration', { configurable: true, value: 9.25 });
+    audio.dispatchEvent(new win.Event('loadedmetadata'));await settle();
+    assert.equal(root.querySelector('option[value="single"]').textContent, '單項');
+    await handle.value.selectCue(0, { autoplay: true, scroll: false });await settle();
+    const before = plays;
+    for (const time of [4.99, 5.1, 9.25]) {
+      audio.currentTime = time;
+      audio.dispatchEvent(new win.Event('timeupdate'));await settle();
+      assert.equal(audio.currentTime, time, `${mode} preserves the full recording through timeupdate ${time}`);
+      assert.equal(pauses, 0, `${mode} does not use the 25ms cue cutoff`);
+      assert.equal(plays, before, `${mode} does not repeat before EOF`);
+    }
+    audio.dispatchEvent(new win.Event('ended'));await settle();
+    if (mode === 'repeat') {
+      assert.equal(audio.currentTime, 0, 'native EOF repeats the full recording from zero');
+      assert.equal(plays, before + 1);
+      assert.ok(root.querySelector('[aria-label="暫停"]'));
+    } else {
+      assert.equal(audio.currentTime, 9.25, 'EOF retains the final media position');
+      assert.equal(plays, before, 'EOF leaves single and continuous playback stopped');
+      assert.ok(root.querySelector('[aria-label="播放"]'));
+      if (mode === 'single') {
+        handle.value.toggle();await settle();
+        assert.equal(audio.currentTime, 0, 'completed single recording replays from zero');
+        assert.equal(plays, before + 1);
+      }
+    }
+    app.unmount();root.remove();await settle();
+  }
+});
+
+test('bounded PCM playback retains source offsets and repeats only after its native EOF', async () => {
+  history.replaceState(null, '', '/b1/002/');
+  win.HTMLMediaElement.prototype.load = function () { queueMicrotask(() => this.dispatchEvent(new win.Event('loadedmetadata'))); };
+  win.HTMLMediaElement.prototype.play = async function () { plays++; this.dispatchEvent(new win.Event('play')); };
+  win.HTMLMediaElement.prototype.pause = function () { this.dispatchEvent(new win.Event('pause')); };
+  const root = document.createElement('main');root.id = 'pcm-root';
+  root.innerHTML = '<span id="pcm-cue" data-cue>Bonjour.</span>';
+  document.body.appendChild(root);const mount = document.createElement('div');root.appendChild(mount);const handle = ref();
+  const app = createApp({ render: () => h(Player, {
+    ref: handle, src: '/source.mp3', clipBaseUrl: '/clip.wav', duration: 20,
+    learning: true, initialMode: 'repeat', scope: '#pcm-root',
+    cues: [{ id: '1', anchor: 'pcm-cue', start: 5.125, end: 6, seekStart: 4.9, stopAt: 9.6 }],
+  }) });
+  app.mount(mount);await settle();
+  assert.equal(root.querySelector('option[value="single"]').textContent, '單句', 'default label stays unchanged');
+  await handle.value.selectCue(0, { autoplay: true, scroll: false });await settle();
+  const audio = root.querySelector('audio');
+  const url = new URL(audio.src);
+  assert.equal(url.pathname, '/clip.wav');assert.equal(url.searchParams.get('start'), '4.9');assert.equal(url.searchParams.get('end'), '9.6');
+  assert.equal(root.querySelector('.cue-player').dataset.sourceOffset, '4.9');
+  const before = plays;
+  audio.currentTime = 4.7;audio.dispatchEvent(new win.Event('timeupdate'));await settle();
+  assert.equal(plays, before, 'bounded PCM does not restart at a timer boundary');
+  audio.currentTime = 0; // Browser resets currentTime as the bounded file reloads.
+  audio.dispatchEvent(new win.Event('ended'));await settle();
+  assert.equal(plays, before + 1);assert.equal(root.querySelector('.cue-player').dataset.sourceOffset, '4.9');
+  app.unmount();root.remove();await settle();
+});

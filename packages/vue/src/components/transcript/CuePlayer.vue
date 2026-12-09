@@ -38,6 +38,9 @@ const props = defineProps({
   // 開啟深連結只定位；播放仍由讀者按下按鈕。
   autoplayFromUrl: { type: Boolean, default: false },
   learning: { type: Boolean, default: false },
+  // Full recordings finish at native EOF, including their trailing silence.
+  wholeFile: { type: Boolean, default: false },
+  singleLabel: { type: String, default: '單句' },
   clipBaseUrl: { type: String, default: '' },
   initialMode: { type: String, default: 'continuous' },
 });
@@ -113,7 +116,7 @@ function scrollToActive(instant = false) {
 
 function clearBoundary() { clearTimeout(boundaryTimer); }
 function checkBoundary() {
-  if (props.clipBaseUrl) return; // The bounded PCM file ends at the exact cut sample.
+  if (props.wholeFile || props.clipBaseUrl) return; // Native EOF owns full recordings and bounded PCM files.
   const el = audio.value;
   const cue = props.cues[selectedIndex.value];
   if (!props.learning || mode.value === 'continuous' || !cue || !el || !playing.value || changingBoundary) return;
@@ -143,7 +146,7 @@ function selectCue(index, options = {}) {
   selectedIndex.value = index;
   completed.value = false;
   clearBoundary();
-  return seek(Math.max(0, Number.isFinite(props.cues[index].seekStart) ? props.cues[index].seekStart : props.cues[index].start), { ...options, accurate: true });
+  return seek(props.wholeFile ? 0 : Math.max(0, Number.isFinite(props.cues[index].seekStart) ? props.cues[index].seekStart : props.cues[index].start), { ...options, accurate: true });
 }
 function nextCue() {
   const current = mode.value === 'continuous' ? Math.max(0, cueIndexAt(props.cues, position.value)) : selectedIndex.value >= 0 ? selectedIndex.value : Math.max(0, activeIndex.value);
@@ -424,7 +427,7 @@ const media = {
     sync();
   },
   ended: () => {
-    if (props.clipBaseUrl && mode.value === 'repeat' && selectedIndex.value>=0) { playing.value=false; cancelAnimationFrame(frame); selectCue(selectedIndex.value,{autoplay:true,scroll:following.value}); return; }
+    if ((props.wholeFile || props.clipBaseUrl) && mode.value === 'repeat' && selectedIndex.value>=0) { playing.value=false; cancelAnimationFrame(frame); selectCue(selectedIndex.value,{autoplay:true,scroll:following.value}); return; }
     if(props.learning && mode.value === 'single')completed.value=true;
     clearBoundary();
     playing.value = false;
@@ -534,7 +537,7 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
         ><Pause v-if="playing" :size="18" /><Play v-else :size="18"
       /></button>
       <button v-if="learning" type="button" class="cue-btn" aria-label="下一句" :disabled="selectedIndex >= cues.length - 1" @click="nextCue"><SkipForward :size="18" /></button>
-      <label v-if="learning" class="cue-mode-wrap"><span>模式</span><select :value="mode" class="cue-mode" aria-label="播放模式" @change="setMode"><option value="continuous">連播</option><option value="single">單句</option><option value="repeat">重複</option></select></label>
+      <label v-if="learning" class="cue-mode-wrap"><span>模式</span><select :value="mode" class="cue-mode" aria-label="播放模式" @change="setMode"><option value="continuous">連播</option><option value="single">{{ singleLabel }}</option><option value="repeat">重複</option></select></label>
       <span class="shrink-0 font-accent text-token-xs tabular-nums text-ink-muted"
         >{{ formatClock(position) }}<span class="max-sm:hidden">／{{ formatClock(total) }}</span></span
       >
