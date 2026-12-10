@@ -136,6 +136,33 @@ test('HoverCard：聚焦即開、Esc 關閉、同時只開一張，卸載後監�
   assert.equal(live.length, 0, JSON.stringify(live.map((r) => r.type)));
 });
 
+test('TermCard：聚焦開卡顯示釋義、計數與連結；term 為 null 時顯示載入中並發 need', async () => {
+  const TermCard = await load('TermCard.vue');
+  const term = { name: '侯孝賢', gloss: '臺灣電影導演。', counts: [{ label: '出現於', n: '4 集' }], links: [{ label: '條目頁', to: '/terms/侯孝賢/' }] };
+  const view = await mount(TermCard, { term }, { default: () => '侯孝賢' });
+  const marker = view.el.querySelector('[role="button"]') ?? view.el;
+  marker.dispatchEvent(new win.FocusEvent('focus'));
+  await settle();
+  const card = document.body.querySelector('[role="tooltip"]');
+  assert.match(card.textContent, /侯孝賢/);
+  assert.match(card.textContent, /臺灣電影導演。/);
+  assert.match(card.textContent, /出現於 4 集/);
+  assert.equal(card.querySelector('a').getAttribute('href'), '/terms/侯孝賢/');
+  view.unmount();
+  await settle();
+
+  let needs = 0;
+  const empty = await mount(TermCard, { term: null, onNeed: () => { needs += 1; } }, { default: () => '康德' });
+  const m2 = empty.el.querySelector('[role="button"]') ?? empty.el;
+  m2.dispatchEvent(new win.FocusEvent('focus'));
+  await settle();
+  assert.equal(needs, 1);
+  assert.match(document.body.querySelector('[role="tooltip"]').textContent, /條目資料載入中/);
+  empty.unmount();
+  await settle();
+  assert.equal(live.length, 0);
+});
+
 test('Math：區塊公式掛載為 div，行內為 span', async () => {
   const MathComponent = await load('Math.vue');
   const view = await mount({ render: () => [h(MathComponent, { tex: 'a+b', display: true }), h(MathComponent, { tex: 'c' })] });
