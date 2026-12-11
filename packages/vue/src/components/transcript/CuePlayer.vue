@@ -4,7 +4,8 @@
 //   頁面標記：cue 元素帶 id＝anchor 與 data-cue；跳轉連結帶 data-cue-link＝anchor（href 可為 ?t=…#…）。
 // SSR 時只輸出靜態的播放列與 <audio preload="none">，window、document、audio 都在 onMounted 之後才碰。
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { Eye, EyeOff, Link2, LocateFixed, Pause, Play, SkipForward } from 'lucide-vue-next';
+import { SelectContent, SelectItem, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectViewport } from 'reka-ui';
+import { ChevronDown, Eye, EyeOff, Link2, LocateFixed, Pause, Play, SkipForward } from 'lucide-vue-next';
 import RateControl from './RateControl.vue';
 import {
   RATE_STORAGE_KEY,
@@ -251,8 +252,28 @@ function nextCue() {
   const current = mode.value === 'continuous' ? Math.max(0, cueIndexAt(props.cues, position.value)) : selectedIndex.value >= 0 ? selectedIndex.value : Math.max(0, activeIndex.value);
   selectCue(Math.min(current + 1, props.cues.length - 1), { autoplay: true });
 }
-function setMode(event) {
-  mode.value = event.target.value;
+const modeOptions = computed(() => [
+  { value: 'continuous', label: '連播' },
+  { value: 'single', label: props.singleLabel },
+  { value: 'repeat', label: '重複' },
+  ...(shadowAvailable.value ? [{ value: 'shadow', label: '跟讀' }] : []),
+]);
+const modeLabel = computed(() => modeOptions.value.find((o) => o.value === mode.value)?.label ?? '');
+const modeOpen = ref(false);
+// 選單往上開時越過整條播放列（窄屏時觸發鈕在第二列，上方還有播放軌），不蓋住播放軌。
+const modeSideOffset = ref(6);
+function onModeOpen(open) {
+  modeOpen.value = open;
+  if (!open) return;
+  const trigger = root.value?.querySelector('.cue-mode');
+  const top = root.value?.getBoundingClientRect().top;
+  modeSideOffset.value = trigger && Number.isFinite(top) ? Math.max(6, Math.round(trigger.getBoundingClientRect().top - top) + 6) : 6;
+}
+// 接受模式字串（Reka UI Select 的 update:modelValue）或舊式 change 事件。
+function setMode(next) {
+  const value = typeof next === 'string' ? next : next?.target?.value;
+  if (!modeOptions.value.some((o) => o.value === value)) return;
+  mode.value = value;
   completed.value = false;
   clearBoundary();
   cancelShadow();
@@ -610,7 +631,7 @@ onBeforeUnmount(() => {
 
 watch(veiledIndex, applyVeil, { flush: 'post' });
 
-defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode, shadowPlays, listenFirst });
+defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode, setMode, shadowPlays, listenFirst });
 </script>
 
 <template>
@@ -618,6 +639,7 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode, shadowPlays,
     ref="root"
     :data-source-offset="sourceOffset"
     :data-position="position"
+    :data-mode="learning ? mode : undefined"
     class="cue-player fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper"
     role="region"
     aria-label="音訊播放"
@@ -654,7 +676,34 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode, shadowPlays,
         ><Pause v-if="playing || gapActive" :size="18" /><Play v-else :size="18"
       /></button>
       <button v-if="learning" type="button" class="cue-btn" aria-label="下一句" :disabled="selectedIndex >= cues.length - 1" @click="nextCue"><SkipForward :size="18" /></button>
-      <label v-if="learning" class="cue-mode-wrap"><span>模式</span><select :value="mode" class="cue-mode" aria-label="播放模式" @change="setMode"><option value="continuous">連播</option><option value="single">{{ singleLabel }}</option><option value="repeat">重複</option><option v-if="shadowAvailable" value="shadow">跟讀</option></select></label>
+      <!-- 播放模式：Reka UI Select（觸發鈕 role=combobox）；開合、方向鍵、Esc、外點關閉與回焦由 Reka UI 處理，選單往上開，避開固定在底部的播放列。 -->
+      <span v-if="learning" class="cue-mode-wrap"
+        ><span aria-hidden="true">模式</span
+        ><SelectRoot :model-value="mode" :open="modeOpen" @update:open="onModeOpen" @update:model-value="setMode"
+          ><SelectTrigger class="cue-mode phenom-focusable" aria-label="播放模式"
+            ><span class="cue-mode-value">{{ modeLabel }}</span><ChevronDown :size="12" aria-hidden="true" class="shrink-0 text-ink-faint"
+          /></SelectTrigger
+          ><SelectPortal
+            ><SelectContent
+              position="popper"
+              side="top"
+              align="start"
+              :side-offset="modeSideOffset"
+              :collision-padding="8"
+              class="cue-mode-menu phenom-motion-pop z-50 min-w-[6rem] overflow-hidden rounded-token-md border border-line-soft bg-paper shadow-token-sm"
+              ><SelectViewport class="py-1"
+                ><SelectItem
+                  v-for="o in modeOptions"
+                  :key="o.value"
+                  :value="o.value"
+                  :data-value="o.value"
+                  class="cue-mode-item"
+                  ><SelectItemText>{{ o.label }}</SelectItemText></SelectItem
+                ></SelectViewport
+            ></SelectContent
+          ></SelectPortal
+        ></SelectRoot
+      ></span>
       <button v-if="shadowAvailable && mode === 'shadow'" type="button" class="cue-btn cue-shadow-count font-accent text-token-xs tabular-nums" :aria-label="`每句播放 ${shadowPlays} 次`" title="每句播放次數" @click="cycleShadowPlays">{{ shadowPlays }}×</button>
       <button v-if="shadowAvailable && mode === 'shadow'" type="button" class="cue-btn cue-listen-first" :aria-pressed="listenFirst" aria-label="先聽後看" title="先聽後看：句子播完才顯示文字" @click="listenFirst = !listenFirst"><EyeOff v-if="listenFirst" :size="18" /><Eye v-else :size="18" /></button>
       <span :class="['cue-clock shrink-0 font-accent text-token-xs tabular-nums text-ink-muted', { 'is-shadow': mode === 'shadow' }]"
@@ -692,7 +741,12 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode, shadowPlays,
 <style>
 .cue-mode-wrap { display:inline-flex; align-items:center; gap:.25rem; flex-shrink:0; }
 .cue-mode-wrap > span { font-size:.6875rem; color:var(--c-ink-faint); }
-.cue-mode { background: var(--c-paper); color: var(--c-ink-muted); font: inherit; font-size: .8125rem; min-height: 44px; max-width: 4rem; }
+.cue-mode { display:inline-flex; align-items:center; gap:.125rem; background: var(--c-paper); color: var(--c-ink-muted); font: inherit; font-size: .8125rem; min-height: 44px; max-width: 4rem; padding: 0 .125rem; border-radius: var(--radius-sm, 4px); transition: color 120ms ease; }
+.cue-mode:hover, .cue-mode[data-state='open'] { color: var(--c-accent); }
+.cue-mode-value { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.cue-mode-item { display:flex; align-items:center; min-height:2.75rem; padding:0 .875rem; font-size:.8125rem; color:var(--c-ink-muted); cursor:pointer; outline:none; user-select:none; }
+.cue-mode-item[data-highlighted] { background: var(--tone-rose-bg); color: var(--c-ink); }
+.cue-mode-item[data-state='checked'] { color: var(--tone-rose-tx); }
 .cue-player .cue-btn {
   display: inline-flex;
   align-items: center;

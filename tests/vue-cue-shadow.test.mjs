@@ -11,6 +11,8 @@ for (const key of ['window', 'document', 'navigator', 'history', 'location', 'No
   Object.defineProperty(globalThis, key, { value: key === 'window' ? win : win[key], configurable: true, writable: true });
 }
 win.HTMLElement.prototype.scrollIntoView = () => {};
+const { installRekaGlobals, modeOptions, modeOf } = await import('./helpers/cue-mode.mjs');
+installRekaGlobals(win);
 win.scrollBy = () => {};
 Object.defineProperty(win.HTMLMediaElement.prototype, 'readyState', { configurable: true, get() { return 4; } });
 let plays = 0;
@@ -78,7 +80,7 @@ test('shadow gap begins only after native EOF, repeats the segment from zero, th
   try {
     const p = mountShadow();
     await settle();
-    assert.equal(p.root.querySelector('[aria-label="播放模式"]').value, 'shadow');
+    assert.equal(modeOf(p.root), 'shadow');
     assert.equal(p.root.querySelector('[aria-label="每句播放 2 次"]').textContent.trim(), '2×');
     await p.handle.value.selectCue(0, { autoplay: true, scroll: false }); await settle();
     assert.deepEqual(p.clip(), { start: 4.9, end: 6.9 });
@@ -124,7 +126,7 @@ test('pause, sentence click, mode change, seeking, next, track drag and unmount 
     const actions = {
       spacePauses: async (p) => { window.dispatchEvent(new win.KeyboardEvent('keydown', { key: ' ', bubbles: true })); await settle(); assert.equal(p.playLabel(), '繼續跟讀'); },
       clickOther: async (p) => { p.root.querySelector('#c3').click(); await settle(); assert.deepEqual(p.clip(), { start: 7.3, end: 9.1 }); },
-      modeChange: async (p) => { const s = p.root.querySelector('[aria-label="播放模式"]'); s.value = 'single'; s.dispatchEvent(new win.Event('change', { bubbles: true })); await settle(); },
+      modeChange: async (p) => { p.handle.value.setMode('single'); await settle(); assert.equal(modeOf(p.root), 'single'); },
       arrowSeek: async () => { window.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await settle(); },
       nextButton: async (p) => { p.root.querySelector('[aria-label="下一句"]').click(); await settle(); assert.deepEqual(p.clip(), { start: 6.9, end: 7.3 }); },
       trackDrag: async (p) => {
@@ -209,14 +211,14 @@ test('whole recordings and non-learning players do not offer shadowing; default 
   for (const extra of [{ wholeFile: true, initialMode: 'shadow' }, { learning: false, initialMode: 'shadow' }, { initialMode: 'single' }]) {
     const p = mountShadow(extra);
     await settle();
-    const select = p.root.querySelector('[aria-label="播放模式"]');
+    const options = await modeOptions(win, p.root, settle);
     if (extra.initialMode === 'single') {
-      assert.equal(select.value, 'single');
-      assert.ok(p.root.querySelector('option[value="shadow"]'));
+      assert.equal(modeOf(p.root), 'single');
+      assert.deepEqual(options, ['continuous', 'single', 'repeat', 'shadow']);
       assert.equal(p.root.querySelector('.cue-shadow-count'), null, 'shadow controls only appear in shadow mode');
-    } else if (select) {
-      assert.equal(p.root.querySelector('option[value="shadow"]'), null);
-      assert.notEqual(select.value, 'shadow');
+    } else if (options) {
+      assert.ok(!options.includes('shadow'));
+      assert.notEqual(modeOf(p.root), 'shadow');
     }
     assert.equal(p.root.querySelector('.cue-listen-first'), null);
     await p.done();

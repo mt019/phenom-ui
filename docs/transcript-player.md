@@ -71,3 +71,18 @@ Latest `0.6.7-b1.9` (`25707c0f1c8616f0c386b456fb883030f6d77c16c0a8a82faa0da21d3a
 ## Release 0.6.7 — 2026-12-07
 
 Tag `ui-vue-v0.6.7` on `feat/b1-cue-player`, not merged into main (same practice as 0.6.0–0.6.6). Package contents are byte-identical to `0.6.7-b1.11` except the `version` field. Artifact `packages/vue/phenomcanvas-ui-vue-0.6.7.tgz`, SHA-256 `1741b68ce17f792ca4a776b0a0e61acace19044a063c37f8ac9d223cfa99dde3`. `npm test`: 109 tests pass. First consumer: phenom-renwen, released with EP179.
+
+## Release 0.7.3 — 2026-12-12
+
+Base: `ui-vue-v0.7.2` (1496c0c on `ui-vue-0.7-search`). The CuePlayer in 0.7.2 is byte-identical to 0.6.7, so segment playback (`seekStart`/`stopAt`, `clipBaseUrl`, `sourceOffset`, physical EOF), the fixed return-icon slot and header density already reached the mainline through the 619982c merge. The two later commits from `feat/b1-cue-player` are cherry-picked unchanged:
+
+| Commit on side branch | Content |
+|---|---|
+| 0ebc866 (0.6.7-fsi.1) | `wholeFile`: full recordings end at native EOF, repeat restarts from 0; `singleLabel` |
+| 19e4843 (0.6.7-fsi.2) | Shadow mode: `SHADOW_GAP` (factor 1.5, 1.5–12 s) and `SHADOW_PLAY_COUNTS` in `cueTime.js`, plays per sentence, listen-first veil, gap drawn on the track in `--tone-rose-bg` / `--tone-rose-tx`; not offered with `wholeFile` |
+
+Changes on top of the cherry-picks:
+
+- The learning-mode selector is a Reka UI `Select` (trigger `role=combobox`, name 播放模式) in place of the native `<select>`. The menu opens upward (`side="top"`, `phenom-motion-pop`), the highlighted item uses `--tone-rose-bg`, the checked item `--tone-rose-tx`. The trigger stays within 4rem so the narrow-screen bar does not wrap further.
+- The player root carries `data-mode`; `setMode(value)` is exposed. Tests pick a mode through `tests/helpers/cue-mode.mjs` (open trigger, choose `[role=option][data-value]`).
+- AppearanceMenu: the compact rule targeted `.phenom-appearance-trigger`, a class the Reka trigger no longer has, so at enlarged root font size the compact button grew with rem (88px at 2×). The rule now targets `.phenom-appearance-button`; a test checks the selector against the rendered class.

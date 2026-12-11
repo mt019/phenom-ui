@@ -100,5 +100,5 @@ function paper(id: string) {
 </template>
 
 <style>
-.phenom-appearance-trigger.is-compact { height:44px; width:44px; min-width:44px; padding:0; justify-content:center; border-color:transparent; }
+.phenom-appearance-button.is-compact { height:44px; width:44px; min-width:44px; padding:0; justify-content:center; border-color:transparent; }
 </style>

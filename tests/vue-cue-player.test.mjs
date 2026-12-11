@@ -7,6 +7,8 @@ for (const key of ['window', 'document', 'navigator', 'history', 'location', 'No
   Object.defineProperty(globalThis, key, { value: key === 'window' ? win : win[key], configurable: true, writable: true });
 }
 win.HTMLElement.prototype.scrollIntoView = () => {};
+const { installRekaGlobals, pickMode, modeOf, modeOptions } = await import('./helpers/cue-mode.mjs');
+installRekaGlobals(win);
 const live = [];
 for (const target of [win, win.document]) {
   const add = target.addEventListener.bind(target), remove = target.removeEventListener.bind(target);
@@ -83,7 +85,7 @@ test('learning playback uses measured pauses, stops one sentence, advances and r
   audio.currentTime=9.64;audio.dispatchEvent(new win.Event('timeupdate'));await settle();
   assert.ok(pauses>0,'single sentence stops at its end');assert.equal(audio.currentTime,9.6);
   handle.value.toggle();await settle();assert.equal(audio.currentTime,9.6,'primary play advances after a completed single sentence');
-  const select=root.querySelector('[aria-label="播放模式"]');select.value='repeat';select.dispatchEvent(new win.Event('change',{bubbles:true}));await settle();
+  assert.equal(modeOf(root),'single');assert.equal(await pickMode(win,root,'repeat',settle),'repeat','Reka Select switches the mode');
   const before=plays;audio.currentTime=12.2;audio.dispatchEvent(new win.Event('timeupdate'));await settle();
   assert.equal(audio.currentTime,9.6,'repeat returns to selected sentence at its measured pause');assert.ok(plays>before,'repeat resumes after the precise seek settles');
   app.unmount();root.remove();await settle();
@@ -111,7 +113,7 @@ test('whole recordings retain their tail and use native EOF for single, repeat a
     const audio = root.querySelector('audio');
     Object.defineProperty(audio, 'duration', { configurable: true, value: 9.25 });
     audio.dispatchEvent(new win.Event('loadedmetadata'));await settle();
-    assert.equal(root.querySelector('option[value="single"]').textContent, '單項');
+    assert.equal(Object.fromEntries(await modeOptions(win, root, settle, { labels: true })).single, '單項');
     await handle.value.selectCue(0, { autoplay: true, scroll: false });await settle();
     const before = plays;
     for (const time of [4.99, 5.1, 9.25]) {
@@ -154,7 +156,7 @@ test('bounded PCM playback retains source offsets and repeats only after its nat
     cues: [{ id: '1', anchor: 'pcm-cue', start: 5.125, end: 6, seekStart: 4.9, stopAt: 9.6 }],
   }) });
   app.mount(mount);await settle();
-  assert.equal(root.querySelector('option[value="single"]').textContent, '單句', 'default label stays unchanged');
+  assert.equal(Object.fromEntries(await modeOptions(win, root, settle, { labels: true })).single, '單句', 'default label stays unchanged');
   await handle.value.selectCue(0, { autoplay: true, scroll: false });await settle();
   const audio = root.querySelector('audio');
   const url = new URL(audio.src);

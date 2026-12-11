@@ -170,6 +170,19 @@ test('AppearanceMenu：窄螢幕只有線條圖示，無框無底，lg 以上才
   assert.match(html, /<svg/);
 });
 
+test('AppearanceMenu compact：頁首密度 ≥ 1 時觸發鈕固定 44px，選擇器與觸發鈕的 class 一致（字級放大時不隨 rem 變寬）', async () => {
+  const Menu = await load('AppearanceMenu.vue');
+  const html = await render(Menu, { compact: true });
+  const cls = html.match(/<button[^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(cls.includes('is-compact'), cls.join(' '));
+  const { readFile } = await import('node:fs/promises');
+  const sfc = await readFile(new URL('../packages/vue/src/components/reading/AppearanceMenu.vue', import.meta.url), 'utf8');
+  const rule = sfc.match(/\.([\w-]+)\.is-compact\s*\{([^}]*)\}/);
+  assert.ok(rule, 'compact 規則存在');
+  assert.ok(cls.includes(rule[1]), `compact 規則的 .${rule[1]} 要在觸發鈕上`);
+  assert.match(rule[2], /width:\s*44px/);
+});
+
 test('改以 Reka UI 為底的五個互動元件：伺服器端渲染不報錯、不碰 window、不輸出浮層節點', async () => {
   assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
   const [MobileRail, PdfViewer, AppearanceMenu, Dropdown, Tabs] = await Promise.all(
