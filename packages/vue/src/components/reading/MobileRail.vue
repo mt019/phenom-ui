@@ -9,7 +9,9 @@ const props = withDefaults(defineProps<{ panels?: any[] }>(), { panels: () => []
 const list = computed(() => props.panels.filter((p) => p && p.content)),
   open = computed(() => list.value.find((p) => p.key === openKey.value));
 let cleanup = () => {};
+let generation = 0;
 watch(open, async (value) => {
+  const current = ++generation;
   cleanup();
   cleanup = () => {};
   if (!value) return;
@@ -44,12 +46,16 @@ watch(open, async (value) => {
     focus?.focus();
   };
   await nextTick();
+  if (current !== generation) return;
   frame = requestAnimationFrame(() => {
     if (panel.value) panel.value.scrollTop = 0;
     dialog.value?.querySelector<HTMLElement>('button[aria-label="關閉"]')?.focus();
   });
 });
-onBeforeUnmount(() => cleanup());
+onBeforeUnmount(() => {
+  generation++;
+  cleanup();
+});
 function click(e: MouseEvent) {
   if ((e.target as Element)?.closest('a')) openKey.value = null;
 }

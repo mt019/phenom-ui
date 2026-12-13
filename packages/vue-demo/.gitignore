@@ -2,3 +2,4 @@ dist/
 .ssr-tests/
 .test-evidence/
 .preview/
+.article-layout-tests/
