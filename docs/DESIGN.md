@@ -152,3 +152,14 @@
 mock 與實作都要真的捲動視窗（`window.scrollTo`）截圖，證明頂列吸頂；只截頁首的圖不算。2026-11-17 的 mock 頂列包在與它同高的容器裡，`sticky` 無處可吸，頁首截圖看不出來。
 
 站主 12-07 定移進共用層。ui-vue 0.5.5 起：`HeaderSearch`（頂列全站檢索與下拉分組預覽，窄螢幕收成放大鏡圖示）、`SearchBox`（頁內檢索框，組字中不送、Enter 送出、送出鈕、ⓘ 說明）、`LayeredSearchResults`（分層結果），檢索邏輯在 `@phenomcanvas/ui-vue/search`。朱家驊研究室先換用；人文來風的站內版與 `SiteHeader` 手機頂列的目錄面板尚未改接，各站逐站換用。
+
+## 外觀選單、正文對齊、右欄（ui-vue 0.7.4）
+
+| 事項 | 規定 | 被退回的做法 |
+|---|---|---|
+| 紙紋 | 外觀選單不列紙紋，`body::before`、`.reading-grain::before`、`.paper-texture::before` 的全視窗 fixed 雜訊層都不畫。`TEXTURES`（空陣列）、`getSiteTextureId`（一律回 `'none'`）、`setSiteTexture`、`applySiteTexture`、`getTexture` 與類名 `reading-grain`、`paper-texture` 留作無作用的相容層，localStorage 裡舊的 `canvaslab:texture` 讀到即忽略 | 長頁捲動時整頁雜訊逐幀重繪；選單裡八款紙紋 |
+| 色票 | `AppearanceMenu` 的色票用 Reka UI `RadioGroup`（方向鍵切換，`aria-checked` 由 Reka 提供）；外觀為 surface 淡底圓加 accent 小點，無外框，選取態只有 inset 細環 | 一排 `button` 加 `aria-pressed`，沒有方向鍵 |
+| 正文對齊 | 左右對齊一律寫 `.phenom-justify`（`styles-base.css`），站上不准直接寫 Tailwind 的 `text-justify`。視窗寬不到 40rem、`aside` 內、`.phenom-narrow` 內靠左；`overflow-wrap: anywhere` 讓放不下的長串（典藏號、網址）在任意字元斷開。不設 `text-justify: inter-character`，它會把夾在中文裡的英文單字逐字母撐開。包裹層確定沒有 `position:fixed` 子孫、寬度也不是 shrink-to-fit 時，可加 `.phenom-justify-scope`，容器寬不到 26rem 時其內的 `.phenom-justify` 改靠左；預設不用 container query，因為 `container-type` 附帶 layout containment | 各站各寫 `text-justify`，手機一行二十字也左右對齊，字距撐開 |
+| 字距量測 | `packages/vue-demo/tests/justify-gaps.mjs` 對頁面上每個 justify 區塊逐行算「對齊後行寬 ÷ 靠左時同一行行寬」，列出超過門檻（預設 1.1、1.25、1.5）的行數與最壞幾行，改前改後各跑一次比較 | 憑眼睛判斷字距 |
+| 右欄 | `ArticleLayout` 與 `RailLayout` 的欄在內容高於視窗時於欄內捲動：`sticky`、`max-height`（`100vh` 扣頂列）、`overflow-y-auto`、`overscroll-contain`，底部留 `pb-10`。不用 ScrollArea：欄內沒有需要自繪的捲軸，原生捲軸可由鍵盤與輔助技術直接操作 | 內容高於視窗時底部被截、捲不到 |
+| 側欄點擊捲動 | 一律走 `anchorScroll` 的 `scrollToY`、`scrollToAnchor`（0.7.4 起由主入口匯出），不呼叫 `scrollIntoView({ behavior: 'smooth' })` | 原生平滑捲動定速，長頁要好幾秒 |
