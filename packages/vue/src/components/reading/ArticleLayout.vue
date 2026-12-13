@@ -94,7 +94,7 @@ const panels = computed(() =>
           ><div class="mt-2"><VNodeOutlet :content="navBrand" /></div></details
         ><div v-else-if="navBrand" class="shrink-0"><VNodeOutlet :content="navBrand" /></div
         ><div
-          class="min-h-0 flex-1 overflow-y-auto pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]"
+          class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]"
           ><VNodeOutlet :content="nav" /></div></div></aside
     ><article :class="['min-w-0', scaleContent ? 'reader-scale' : '']"
       ><header class="mb-8"
@@ -106,10 +106,10 @@ const panels = computed(() =>
       ><div ref="body" class="prose-body"
         ><VNodeOutlet :content="children"><slot /></VNodeOutlet></div></article
     ><aside v-if="aside" class="hidden lg:block"
-      ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto pb-10"
+      ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
         ><VNodeOutlet :content="aside" /></div></aside
     ><aside v-if="show" class="hidden lg:block"
-      ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto pb-10"
+      ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
         ><TableOfContents :label="tocLabel" :items="tocList" :active="active" /></div></aside
     ><MobileRail :panels="panels"
   /></div>

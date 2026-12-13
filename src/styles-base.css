@@ -300,54 +300,47 @@ body {
   white-space: pre;
 }
 
-/* 紙面材質畫在獨立的 ::before 兄弟層（絕對定位、負 z-index），不再當作背景畫在
-   容器本身上。原因：字級放大是用 zoom 縮放內容，而 zoom 的子元素會逼瀏覽器把
-   「祖先的背景」一起重新取樣——紙紋那種 1px 細線一經非整數倍（如 160%）重取樣
-   就出現摩爾紋（使用者 2026-07-18 在 160% 看到布紋、簾紋・雙層變形）。把紋理放進
-   ::before，它與被 zoom 的內容是同層兄弟、不是祖先，就不會被牽連重取樣。負 z-index
-   讓它疊在容器自己的底色之上、內文之下（容器需自成 stacking context）。 */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--paper-texture, none);
-  background-size: var(--paper-texture-size, auto);
-}
-
-/* 閱讀面的紙張顆粒：底色永遠是 --c-paper，這裡只加一層極淡的噪點（程式生成，
-   不是圖檔）。長文在純平的白底上讀久了會發亮、發空；一點點紙紋讓它像印在東西上。
-
-   強度是有上限的（2026-07-13 使用者指正）：舊值 0.035 的灰噪鋪滿整個視窗，
-   整頁就讀成一層灰底——紋理一旦看得出是「一片顏色」，它就不再是紙紋，而是底色，
-   而閱讀面不准有底色。現值把顆粒調細（頻率 0.9→1.2）並壓到 0.018，只在近看時
-   讓白面不死平。要調就往更淡調，不要往回加。 */
+/* 紙紋與固定噪點層：0.7.4 起停用。原先 body::before、.reading-grain::before、.paper-texture::before
+   各畫一張全視窗 position:fixed 的雜訊圖，長頁捲動時要逐幀重繪，外觀選單的紙紋欄也隨之拿掉。
+   類名 reading-grain、paper-texture 留給各站既有的 class 屬性使用，只保留自成 stacking context
+   這一點，不畫任何東西。 */
 .reading-grain,
 .paper-texture {
   position: relative;
   z-index: 0;
 }
-.reading-grain::before,
-.paper-texture::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
+
+/* 正文左右對齊（0.7.4）。站上一律用 .phenom-justify，不直接寫 Tailwind 的 text-justify。
+   - 預設靠左：手機與窄欄一行只有二十來個字，左右對齊會把字距撐開。
+   - 視窗寬 40rem（640px）以上才左右對齊。字距的分攤交給瀏覽器預設（中文在字與字之間，拉丁文
+     在詞間）；不設 text-justify: inter-character，因為它會把夾在中文裡的英文單字也逐字母撐開。
+   - 窄區塊（右欄、抽屜、站自己標 .phenom-narrow 的容器）一律靠左。
+   - 長 token（典藏號、網址、帶連字號的編號）：overflow-wrap: anywhere 讓放不下的整串能在任意字元
+     斷開，不把最小內容寬度撐出欄外。
+   不用 container query 當預設：container-type 會附帶 layout containment，使內部 position:fixed
+   的元件改以該容器為包含區塊，且 shrink-to-fit 的父層寬度會歸零；shell 層無法保證子孫沒有這兩種
+   元素。需要依容器寬度切換的站可在確定安全的包裹層加 .phenom-justify-scope，下面有對應的規則。 */
+.phenom-justify {
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-/* 使用者在外觀選單選的紙紋（--paper-texture）疊在固定噪點之上；只掛 reading-grain
-   而 main 帶不透明 bg-paper 的頁面，原先選了紙紋也不顯示（2026-11-17）。 */
-.reading-grain::before {
-  background-image: var(--paper-texture, none), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)' opacity='0.018'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: var(--paper-texture-size, auto), 140px 140px;
+@media (min-width: 40rem) {
+  .phenom-justify {
+    text-align: justify;
+  }
 }
-/* 各頁自己的不透明底色容器（PageShell、首頁）疊在 body 之上，單靠 body 的材質層
-   會被蓋住；這個 ::before 讓材質在任何頁面底色上都顯示。 */
-.paper-texture::before {
-  background-image: var(--paper-texture, none);
-  background-size: var(--paper-texture-size, auto);
+aside .phenom-justify,
+.phenom-narrow .phenom-justify,
+.phenom-justify.phenom-narrow {
+  text-align: left;
+}
+.phenom-justify-scope {
+  container-type: inline-size;
+}
+@container (max-width: 26rem) {
+  .phenom-justify-scope .phenom-justify {
+    text-align: left;
+  }
 }
 
 h1, h2, h3 {

@@ -29,7 +29,7 @@ withDefaults(
     ><div :class="['mx-auto max-w-7xl', padX]"
       ><div class="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10"
         ><aside
-          class="contents lg:block lg:sticky lg:top-[var(--site-header-h,0px)] lg:h-[calc(100vh-var(--site-header-h,0px))] lg:self-start lg:overflow-y-auto lg:border-r lg:py-5 lg:pr-5"
+          class="contents lg:block lg:sticky lg:top-[var(--site-header-h,0px)] lg:h-[calc(100vh-var(--site-header-h,0px))] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:py-5 lg:pr-5"
           ><div
             class="flex items-center justify-between gap-2 pt-5 lg:flex-col lg:items-start lg:gap-3 lg:pt-0"
             ><BackLink :back="back" :index-href="backIndexHref" /><div

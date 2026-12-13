@@ -52,5 +52,6 @@ export { default as SeoHead } from './components/SeoHead';
 export { applySeoHead } from './composables/seoHead';
 export type { SeoPage, SeoSite, SeoItem } from './composables/seoHead';
 export { useStickyTop, useStuckToTop } from './composables/sticky';
+export { scrollToY, scrollToAnchor, useAnchorScroll } from './composables/anchorScroll.js';
 export { SHELL_PAD_X, SHELL_PAD_X_RAIL, SHELL_PAD_X_TIGHT } from './composables/shellPadding';
 export { default as CuePlayer } from './components/transcript/CuePlayer.vue';
