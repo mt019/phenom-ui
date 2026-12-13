@@ -2,3 +2,5 @@ dist/
 .ssr-tests/
 .test-evidence/
 .preview/
+
+.ssr-toc-tests/

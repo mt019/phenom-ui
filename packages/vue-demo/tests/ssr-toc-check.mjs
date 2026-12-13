@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createSSRApp,h} from 'vue';
+import {renderToString} from '@vue/server-renderer';
+import {ArticleLayout} from '../.ssr-toc-tests/ssr-toc-entry.js';
+const tocItems=[{id:'section-one',text:'原有小標',full:'原有小標',level:2}];
+const render=props=>renderToString(createSSRApp({render:()=>h(ArticleLayout,{title:'Test',...props},{default:()=>h('h2',{id:'section-one'},'原有小標')})}));
+const html=await render({tocItems});
+assert.match(html,/href="#section-one"/);
+assert.match(html,/>原有小標<\/a>/);
+assert.doesNotMatch(await render({tocItems,hideToc:true}),/href="#section-one"/);
+assert.doesNotMatch(await render({tocItems,aside:h('p','Existing aside')}),/href="#section-one"/);
+assert.doesNotMatch(await render({tocItems:[]}),/href="#section-one"/);
+assert.doesNotMatch(await render({}),/href="#section-one"/);
+console.log('PASS: supplied SSR headings; hide/aside/empty/default behavior preserved');

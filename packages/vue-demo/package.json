@@ -8,7 +8,8 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test:browser": "node tests/browser.mjs",
-    "test:ssr": "vite build --ssr tests/ssr-entry.ts --outDir .ssr-tests && node tests/ssr-check.mjs"
+    "test:ssr": "vite build --ssr tests/ssr-entry.ts --outDir .ssr-tests && node tests/ssr-check.mjs",
+    "test:ssr-toc": "vite build --config tests/ssr-toc.vite.config.ts --ssr tests/ssr-toc-entry.ts && node tests/ssr-toc-check.mjs"
   },
   "dependencies": {
     "@phenomcanvas/ui-vue": "file:vendor/phenomcanvas-ui-vue-0.3.0.tgz",
