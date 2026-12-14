@@ -1,0 +1,31 @@
+# ui-vue 發版（GitHub Release 發布，tag ui-vue-vX.Y.Z）後通知 phenom-ops，讓各站走一次預覽。
+# 需要 secret OPS_DISPATCH_TOKEN（fine-grained PAT，phenom-ops 的 Contents 寫入權限即可送 repository_dispatch）。
+# 沒設 secret 時略過並在摘要寫明；phenom-ops 每日排程仍會在一天內發現新版，所以這支只是縮短延遲。
+name: Notify ops of ui-vue release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: ${{ startsWith(github.event.release.tag_name, 'ui-vue-v') && !github.event.release.prerelease }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Send repository_dispatch to phenom-ops
+        env:
+          TOKEN: ${{ secrets.OPS_DISPATCH_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ -z "$TOKEN" ]]; then
+            echo "未設 OPS_DISPATCH_TOKEN，略過通知；phenom-ops 的每日排程會自行發現 $TAG。" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/mt019/phenom-ops/dispatches \
+            -d "{\"event_type\":\"ui-vue-released\",\"client_payload\":{\"tag\":\"$TAG\"}}"
+          echo "已通知 phenom-ops：$TAG" >> "$GITHUB_STEP_SUMMARY"
