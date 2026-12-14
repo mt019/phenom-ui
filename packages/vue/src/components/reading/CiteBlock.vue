@@ -67,7 +67,7 @@ const BTN =
         v-if="formats.length > 1"
         v-model="current"
         :options="formats.map((f) => ({ value: f.key, label: f.label }))"
-        :aria-label="(title || '引用') + '格式'"
+        :ariaLabel="(title || '引用') + '格式'"
       />
       <button type="button" :class="BTN" data-cite-copy @click="copy">
         {{ state === 'done' ? '已複製' : state === 'failed' ? '無法複製' : '複製' }}
