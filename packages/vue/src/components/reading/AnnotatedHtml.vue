@@ -105,10 +105,20 @@ function outside(e: Event) {
   )
     close();
 }
+// 卡寬依內容長短：短註 320px；法學論文的長註（書目、論證動輒數百字）放寬到 560px，
+// 免得在窄卡裡捲很久。長度計註文、引文、譯文三者合計。
+const cardWidth = computed(() => {
+  const a = active.value;
+  const n = a?.note;
+  const len = n
+    ? `${n.text ?? ''}${n.quote ?? ''}${n.quoteZh ?? ''}`.length
+    : `${a?.term?.text ?? a?.term?.definition ?? ''}`.length;
+  return len > 120 ? 560 : 320;
+});
 function place() {
   const anchor = active.value?.element.getBoundingClientRect();
   if (!anchor) return;
-  const w = card.value?.offsetWidth ?? Math.min(320, innerWidth - 16),
+  const w = card.value?.offsetWidth ?? Math.min(cardWidth.value, innerWidth - 16),
     h = card.value?.offsetHeight ?? 140;
   const above = anchor.top > h + 16;
   pos.value = {
@@ -163,9 +173,9 @@ onBeforeUnmount(() => {
         position: 'fixed',
         left: pos.left + 'px',
         top: pos.top + 'px',
-        width: '320px',
+        width: cardWidth + 'px',
         maxWidth: 'calc(100vw - 16px)',
-        maxHeight: '45vh',
+        maxHeight: '60vh',
         overflowY: 'auto',
       }"
       class="z-30 rounded-token-md border border-line bg-surface-raised px-3.5 py-3 text-left text-token-xs leading-relaxed shadow-token-md"
