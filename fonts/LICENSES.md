@@ -10,23 +10,29 @@ below were measured from the shipped files with fontTools on 2026-09-04
 License evidence was read from the actual source TTFs' name tables (IDs 0,
 13, 14) on the same date — mirror-site labels were not relied on.
 
-- `HuiwenMincho-core-subset.woff2` (4,490 codepoints, 2.35 MB) and
-  `HuiwenMincho-ext-subset.woff2` (8,644 codepoints, 5.77 MB) — Huiwen-mincho
-  (汇文明朝体). CC0 1.0 / Public Domain; full text at
-  `Font_Library/licenses/huiwen-mincho/LICENSE`. The two faces partition one
-  coverage set: core is the high-frequency face, ext carries the rest behind
-  a CJK unicode-range.
+- `HuiwenMincho-core-subset.woff2`, `HuiwenMincho-w01…` (frequency-ranked
+  slices), `HuiwenMincho-c01…` (codepoint-ordered slices), `HuiwenMincho-sym`,
+  `-kana`, `-latinx` — Huiwen-mincho (汇文明朝体). CC0 1.0 / Public Domain; full
+  text at `Font_Library/licenses/huiwen-mincho/LICENSE`. Since 2026-12-14 these
+  slices (built by `scripts/build-font-slices.mjs`) partition the same coverage
+  set as the former two faces (core 4,490 codepoints, ext 8,644 codepoints), each
+  declared with its own unicode-range. `HuiwenMincho-ext-subset.woff2` stays in
+  this directory only as the reference for the union check.
 - `HuiwenMincho-anglebrackets.woff2` (2 codepoints, 1.3 KB) — full-width
   U+3008/U+3009 rebuilt from the same Huiwen master by
   `scripts/build-angle-bracket-face.mjs` (advance/offset changed, outlines
   untouched). Same CC0 basis as above.
-- `ChironSungHK-fallback-subset.woff2` (17,142 codepoints, 3.38 MB) — Chiron
+- `ChironSungHK-w01…`, `ChironSungHK-c01…` (17,142 codepoints in total) — Chiron
   Sung HK (昭源宋體), SIL Open Font License 1.1
   (<https://github.com/chiron-fonts/chiron-sung-hk>). unicode-range fallback
   for the codepoints Huiwen Mincho cannot draw; served under the
-  'Huiwen Mincho' family in `src/fonts-local.css`.
-- `ErikasFarbband-subset.woff2` (344 codepoints, 465 KB) and
-  `ErikasFarbband-Bold-subset.woff2` (344 codepoints, 730 KB) — modified
+  'Huiwen Mincho' family in `src/fonts-local.css`. Since 2026-12-14 the former
+  single face `ChironSungHK-fallback-subset.woff2` (3.38 MB) is cut into
+  frequency-ranked and codepoint-ordered slices from the same outlines, name
+  table and license records kept; the old file stays here as the source of the cut.
+- `ErikasFarbband-lower／-upper／-punct／-rest.woff2` and the `-Bold-` set (344
+  codepoints per weight; cut on 2026-12-14 from `ErikasFarbband-subset.woff2`,
+  465 KB, and `ErikasFarbband-Bold-subset.woff2`, 730 KB, which stay as sources) — modified
   version of Erikas Farbband, Copyright (c) 2017 Peter Wiegel. Dual-licensed
   per the source TTFs' name table: "GPL (General Public License) with
   font-exception and OFL (Open Font License)", license URLs

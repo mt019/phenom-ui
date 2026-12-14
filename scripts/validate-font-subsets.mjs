@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as fontkit from 'fontkit';
+import { parseFaces } from './lib/font-budget.mjs';
 
 /*
  * 隨套件出貨的字型子集，畫得出該畫的字嗎？
@@ -38,22 +39,24 @@ const CJK_SMOKE = [...'德川日本一二三四五六七八九十的是在了不
   + 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'
   + '（）「」『』〈〉《》、。，：；？！…—－·×÷≤≥≈→←↑↓∈∑'];
 
-/* 拉丁點綴的兩個字重與標題面各自成一個面：缺字就是同一個詞裡換字型，所以逐檔驗。
-   內文則是一個家族兩個檔（Huiwen 帶字，Chiron 依 unicode-range 補 Huiwen 畫不出的碼位），
-   同一個家族名之下對讀者是一種字，所以驗聯集。 */
+/* 拉丁點綴的兩個字重與標題面各自成一個面：缺字就是同一個詞裡換字型，所以逐字重驗。
+   Erikas 與內文家族都切成多片（2026-12-14），同一個家族名與字重之下對讀者是一種字，
+   所以驗各片的聯集；片的清單從 fonts-local.css 讀，新增或拿掉一片不必回來改這裡。 */
+const FONTS_CSS = path.join(root, 'src/fonts-local.css');
+const cssFaces = parseFaces(readFileSync(FONTS_CSS, 'utf8'));
+const filesOf = (family, weight) => cssFaces
+  .filter((face) => face.family === family && face.weightLow <= weight && weight <= face.weightHigh)
+  .map((face) => face.file);
 const FACES = [
-  { files: ['ErikasFarbband-subset.woff2'], label: '拉丁點綴面 regular', required: LATIN_REQUIRED },
-  { files: ['ErikasFarbband-Bold-subset.woff2'], label: '拉丁點綴面 bold', required: LATIN_REQUIRED },
-  { files: ['RadioNewsman-subset.woff2'], label: '標題面 Radio Newsman', required: LATIN_REQUIRED },
-  {
-    files: ['HuiwenMincho-core-subset.woff2', 'HuiwenMincho-ext-subset.woff2', 'ChironSungHK-fallback-subset.woff2'],
-    label: '內文家族（Huiwen 常用面＋其餘面＋Chiron 補字）',
-    required: CJK_SMOKE,
-  },
+  { files: filesOf('Erikas Farbband', 400), label: '拉丁點綴面 regular', required: LATIN_REQUIRED },
+  { files: filesOf('Erikas Farbband', 700), label: '拉丁點綴面 bold', required: LATIN_REQUIRED },
+  { files: filesOf('Radio Newsman', 400), label: '標題面 Radio Newsman', required: LATIN_REQUIRED },
+  { files: filesOf('Huiwen Mincho', 400), label: '內文家族（Huiwen 各片＋Chiron 補字各片）', required: CJK_SMOKE },
 ];
 
 const problems = [];
 for (const face of FACES) {
+  if (face.files.length === 0) { problems.push(`${face.label}：fonts-local.css 沒有任何對應的 @font-face，這道檢查什麼都沒看到`); continue; }
   const loaded = face.files.map(font);
   const missing = face.required.filter(
     (c) => !loaded.some((f) => f.hasGlyphForCodePoint(c.codePointAt(0))),
@@ -77,7 +80,6 @@ for (const face of FACES) {
  * 家族，unicode-range 涵蓋該碼位者之中後宣告的勝出。新的全形面若漏掉沒出貨，舊的半形面
  * 照樣有字，只驗聯集的檢查會通過而讀者看到的仍是半形。
  */
-const FONTS_CSS = path.join(root, 'src/fonts-local.css');
 const FULLWIDTH_REQUIRED = [...'〈〉《》「」『』（）、。'];
 
 /** 讀 fonts-local.css，回傳 Huiwen Mincho 家族各面的檔名與 unicode-range，順序即宣告順序。 */
@@ -141,35 +143,66 @@ for (const character of FULLWIDTH_REQUIRED) {
 }
 
 /*
- * 其餘面宣告的 unicode-range 要涵蓋它實際含有的每一個碼位。
+ * 每一片宣告的 unicode-range 內的碼位，那一片都要真的有字；各片宣告之間不重疊；各片宣告的聯集
+ * 不少於來源。
  *
- * 2026-08-28 補上。在此之前那一面不帶 unicode-range，等於宣告 U+0-10FFFF，於是頁面上
- * 任何一個常用面沒有的碼位都會去取 5.6 MB，包括它畫不出來的 emoji（實測：手記 72 頁裡
- * 65 頁因為側欄一個 U+1F411 而下載它，下載完仍然落回系統 emoji）。改成三個漢字區塊之後，
- * 反過來的風險是宣告漏掉了它真的有的字——那種漏法不會報錯，只會讓那個字安靜地掉到堆疊
- * 下一個字型，同一句話兩種字面。所以這裡驗的是涵蓋，不是相等：宣告的範圍可以比實際內容
- * 寬（區塊裡 Huiwen 畫不出的碼位由 Chiron 那一面接走），不可以比它窄。
+ * 2026-08-28 起驗「涵蓋」：宣告漏掉它真的有的字，那個字會安靜地掉到堆疊下一個字型，同一句話
+ * 兩種字面。2026-12-14 切成多片之後改成三條：宣告了片裡沒有的碼位，頁面出現那個字時白下載
+ * 一片而畫不出字；兩片宣告同一個碼位，後宣告的那片搶走它，前一片的對應字白放著（當天就查到
+ * U+223D、U+2245 同時在 Huiwen 的符號片與 Chiron）；聯集比來源少，少的字掉到系統字型。
+ * 片裡實際有而沒宣告的碼位（fontTools 裁切時保留指向同一字形的 cmap 項，如 U+2264）不報：
+ * 瀏覽器選面只看 unicode-range，那些項不會被取用，下面的聯集檢查另外確保它們由別片宣告。
+ * 例外只有一處：篇名號面（HuiwenMincho-anglebrackets）刻意與 core 重疊以覆蓋半形版本，
+ * 下面的全形檢查驗它真的勝出。
+ * characterSet 帶著 cmap format 4 結尾那個對到 .notdef 的哨位段（U+FFFF），所以只看真的有字圖
+ * 的碼位。
  */
-{
-  const extFile = 'HuiwenMincho-ext-subset.woff2';
-  const extFace = faces.find((face) => face.file === extFile);
-  if (!extFace) {
-    problems.push(`fonts-local.css 裡找不到 ${extFile} 的 @font-face`);
-  } else if (!extFace.ranges) {
-    problems.push(`${extFile} 沒有宣告 unicode-range，等於涵蓋 U+0-10FFFF：任何一個常用面`
-      + '沒有的碼位都會下載這一面，包括它畫不出來的 emoji');
-  } else {
-    const loaded = font(extFile);
-    const declared = (codepoint) => extFace.ranges.some(([lo, hi]) => codepoint >= lo && codepoint <= hi);
-    // characterSet 帶著 cmap format 4 結尾那個對到 .notdef 的哨位段（三個內文面都回報
-    // U+FFFF，而三個面的 hasGlyphForCodePoint(0xFFFF) 都是 false），所以只看真的有字圖的碼位。
-    const outside = [...loaded.characterSet]
-      .filter((codepoint) => loaded.hasGlyphForCodePoint(codepoint) && !declared(codepoint));
-    if (outside.length > 0) {
-      const codes = outside.slice(0, 12).map((cp) => `U+${cp.toString(16).toUpperCase()}`).join(' ');
-      problems.push(`${extFile} 有 ${outside.length} 個碼位落在它宣告的 unicode-range 之外，`
-        + `這些字會掉到堆疊下一個字型：${codes}`);
+const expand = (ranges) => {
+  const set = new Set();
+  for (const [lo, hi] of ranges) for (let cp = lo; cp <= hi; cp += 1) set.add(cp);
+  return set;
+};
+const glyphSet = (file) => {
+  const loaded = font(file);
+  return new Set([...loaded.characterSet].filter((cp) => loaded.hasGlyphForCodePoint(cp)));
+};
+const hexList = (list) => list.slice(0, 8).map((cp) => `U+${cp.toString(16).toUpperCase()}`).join(' ');
+const OVERLAP_OK = new Set(['HuiwenMincho-anglebrackets.woff2']);
+const sliceChecks = [];
+const declaredUnion = new Map(); // `${family}|${weight}` → Set
+for (const [family, weight] of [['Huiwen Mincho', 400], ['Erikas Farbband', 400], ['Erikas Farbband', 700]]) {
+  const sliceFaces = cssFaces.filter((face) => face.family === family && face.weightLow <= weight && weight <= face.weightHigh && !OVERLAP_OK.has(face.file));
+  const owner = new Map();
+  const union = new Set();
+  for (const face of sliceFaces) {
+    if (!face.ranges) { problems.push(`${face.file} 沒有宣告 unicode-range，等於涵蓋 U+0-10FFFF：頁面上任何一個碼位都會下載它`); continue; }
+    const declared = expand(face.ranges);
+    const actual = glyphSet(face.file);
+    const empty = [...declared].filter((cp) => !actual.has(cp));
+    if (empty.length > 0) problems.push(`${face.file} 宣告了 ${empty.length} 個它沒有字的碼位，頁面出現這些字時白下載一片而畫不出：${hexList(empty)}`);
+    for (const cp of declared) {
+      if (owner.has(cp)) problems.push(`U+${cp.toString(16).toUpperCase()} 同時宣告在 ${owner.get(cp)} 與 ${face.file}`);
+      else owner.set(cp, face.file);
+      union.add(cp);
     }
+    sliceChecks.push(face.file);
+  }
+  declaredUnion.set(`${family}|${weight}`, union);
+  if (sliceFaces.length === 0) problems.push(`${family} ${weight} 沒有任何切片，切片檢查什麼都沒看到`);
+}
+// 聯集不少於來源：Chiron 各片等於原整面、Erikas 兩個字重各等於原整面、Huiwen 不少於原其餘面。
+{
+  const huiwenKey = 'Huiwen Mincho|400';
+  const sourceChecks = [
+    ['ChironSungHK-fallback-subset.woff2', huiwenKey],
+    ['ErikasFarbband-subset.woff2', 'Erikas Farbband|400'],
+    ['ErikasFarbband-Bold-subset.woff2', 'Erikas Farbband|700'],
+    ['HuiwenMincho-ext-subset.woff2', huiwenKey],
+  ];
+  for (const [source, key] of sourceChecks) {
+    const have = declaredUnion.get(key);
+    const lost = [...glyphSet(source)].filter((cp) => !have.has(cp));
+    if (lost.length > 0) problems.push(`切片宣告的聯集比來源 ${source} 少 ${lost.length} 個碼位：${hexList(lost)}`);
   }
 }
 
@@ -184,4 +217,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`字型子集覆蓋通過：${FACES.length} 個面，拉丁面與標題面各 ${LATIN_REQUIRED.length} 字、內文面煙霧測試 ${CJK_SMOKE.length} 字、全形標點 ${FULLWIDTH_REQUIRED.length} 字。`);
+console.log(`字型子集覆蓋通過：${FACES.length} 個面、${sliceChecks.length} 片逐片驗範圍，拉丁面與標題面各 ${LATIN_REQUIRED.length} 字、內文面煙霧測試 ${CJK_SMOKE.length} 字、全形標點 ${FULLWIDTH_REQUIRED.length} 字。`);

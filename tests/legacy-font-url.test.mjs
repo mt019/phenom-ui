@@ -43,6 +43,17 @@ test('sha 不同而舊網址長度不符：中止', async () => {
   );
 });
 
-test('外部檔沒有同名：中止', async () => {
-  await assert.rejects(resolveLegacyFontUrl({ name: 'X.woff2', legacySha: same, external: undefined }), /沒有同名的外部檔/);
+test('外部檔沒有同名：改走相容主題自己的雜湊網址，HEAD 回讀 200 才用', async () => {
+  const r = await resolveLegacyFontUrl({
+    name: 'X.woff2', legacySha: same, legacyBytes: 10, external: undefined, head: async () => ({ status: 200, length: 10 }),
+  });
+  assert.equal(r.source, 'legacy-sha');
+  assert.equal(r.url, `https://assets.phenomcanvas.com/v1/${same}/fonts/X.woff2`);
+});
+
+test('外部檔沒有同名而舊網址 HEAD 回 404：中止', async () => {
+  await assert.rejects(
+    resolveLegacyFontUrl({ name: 'X.woff2', legacySha: same, legacyBytes: 10, external: undefined, head: async () => ({ status: 404, length: -1 }) }),
+    /HEAD 回 404/,
+  );
 });
