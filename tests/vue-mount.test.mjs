@@ -483,3 +483,37 @@ test('MenuButton：點按鈕開、面板放在 body 底下、Esc 關閉並把焦
   assert.equal(document.activeElement, trigger, '焦點回到按鈕');
   view.unmount();
 });
+
+test('CiteBlock：切換格式換文字、複製寫入剪貼簿並暫改為已複製、匯出選單以 Blob 下載', async () => {
+  const Cite = await load('CiteBlock.vue');
+  const written = [];
+  Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: async (t) => { written.push(t); } }, configurable: true });
+  const saved = [];
+  const realCreate = URL.createObjectURL;
+  URL.createObjectURL = (b) => { saved.push(b); return 'blob:test'; };
+  URL.revokeObjectURL = () => {};
+  const formats = [{ key: 'zh', label: '中文', text: '中文引註' }, { key: 'en', label: 'Chicago', text: 'English cite' }];
+  const downloads = [{ label: 'BibTeX', filename: 'x.bib', mime: 'text/plain', text: '@misc{x}' }];
+  const view = await mount(Cite, { formats, downloads });
+  const text = () => view.el.querySelector('[data-cite-text]').textContent.trim();
+  assert.equal(text(), '中文引註', '第一項預設顯示');
+  [...view.el.querySelectorAll('button')].find((b) => b.textContent.includes('Chicago')).click();
+  await settle();
+  assert.equal(text(), 'English cite');
+  const copy = view.el.querySelector('[data-cite-copy]');
+  copy.click();
+  await settle();
+  assert.deepEqual(written, ['English cite']);
+  assert.equal(copy.textContent.trim(), '已複製');
+  const menu = [...view.el.querySelectorAll('button')].find((b) => b.textContent.trim() === '匯出');
+  menu.click();
+  await settle();
+  const item = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'BibTeX');
+  assert.ok(item, '匯出選單列出下載項');
+  item.click();
+  await settle();
+  assert.equal(saved.length, 1);
+  assert.equal(await saved[0].text(), '@misc{x}');
+  URL.createObjectURL = realCreate;
+  view.unmount();
+});

@@ -237,3 +237,19 @@ test('MenuButton 與 SegmentedControl：伺服器端渲染不碰 window，面板
   assert.equal(seg.match(/data-state="on"/g)?.length, 1, '單選：只有一項為 on');
   assert.match([...seg.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]).join(), /0,-1$/, 'roving tabindex：只有選中的項在 Tab 序列內');
 });
+
+test('CiteBlock：伺服器端渲染輸出第一種格式的文字與複製鈕，匯出面板不輸出', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const Cite = await load('CiteBlock.vue');
+  const html = await render(Cite, {
+    formats: [{ key: 'zh', label: '中文', text: '〈某冊〉，《某檔案》。' }, { key: 'en', label: 'Chicago', text: 'Other' }],
+    downloads: [{ label: 'RIS', filename: 'x.ris', mime: 'text/plain', text: 'TY  - GEN' }],
+  });
+  assert.match(html, /〈某冊〉，《某檔案》。/);
+  assert.match(html, /複製/);
+  assert.match(html, />匯出</);
+  assert.equal(html.includes('TY  - GEN'), false);
+  assert.equal(html.includes('Other'), false, '只輸出所選格式');
+  const bare = await render(Cite, { formats: [{ key: 'zh', label: '中文', text: 'x' }], title: '' });
+  assert.doesNotMatch(bare, /<h2/, '空標題不畫 h2');
+});
