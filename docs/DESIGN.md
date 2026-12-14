@@ -163,3 +163,17 @@ mock 與實作都要真的捲動視窗（`window.scrollTo`）截圖，證明頂�
 | 字距量測 | `packages/vue-demo/tests/justify-gaps.mjs` 對頁面上每個 justify 區塊逐行算「對齊後行寬 ÷ 靠左時同一行行寬」，列出超過門檻（預設 1.1、1.25、1.5）的行數與最壞幾行，改前改後各跑一次比較 | 憑眼睛判斷字距 |
 | 右欄 | `ArticleLayout` 與 `RailLayout` 的欄在內容高於視窗時於欄內捲動：`sticky`、`max-height`（`100vh` 扣頂列）、`overflow-y-auto`、`overscroll-contain`，底部留 `pb-10`。不用 ScrollArea：欄內沒有需要自繪的捲軸，原生捲軸可由鍵盤與輔助技術直接操作 | 內容高於視窗時底部被截、捲不到 |
 | 側欄點擊捲動 | 一律走 `anchorScroll` 的 `scrollToY`、`scrollToAnchor`（0.7.4 起由主入口匯出），不呼叫 `scrollIntoView({ behavior: 'smooth' })` | 原生平滑捲動定速，長頁要好幾秒 |
+
+## 閱讀頁與工具頁的字型（ui-vue 0.7.9）
+
+2026-12-14 站主：「書目、檔案資料這種工具頁或許應該不用我的特色字體」。匯文明朝與 Erikas 留給閱讀頁，工具頁改用系統字。
+
+| 頁型 | 範圍 | 字型 | 規定 |
+|---|---|---|---|
+| 閱讀頁 | 正文、函電、言論集 | `--font-body`（匯文明朝） | 不變 |
+| 工具頁 | 書目、檔案目錄、檢索結果清單 | `--font-ui`（蘋方，Tailwind 類名 `font-ui`） | 容器設 `font-ui`；含中文的整句一律不套等寬 |
+| 工具頁的編號 | 冊號、舊檔號、年份、頁碼 | `--font-ui-mono`（Tailwind 類名 `font-ui-mono`） | 只套在純數字或編號的 `span`；編號中夾中文時由蘋方接手 |
+
+`--font-mono` 的後備字型是匯文明朝，保留給圍籬程式碼，工具頁的編號不用它。
+
+選蘋方的實測理由有二：全形標點收得緊，書目字串不在標點處斷開；小字號淡色時筆畫比系統明體清楚。

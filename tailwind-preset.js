@@ -7,6 +7,8 @@ export default {
         display: ['var(--font-display)'],
         accent: ['var(--font-accent)'],
         mono: ['var(--font-mono)'],
+        ui: ['var(--font-ui)'],
+        'ui-mono': ['var(--font-ui-mono)'],
       },
       colors: {
         paper: 'var(--c-paper)',
