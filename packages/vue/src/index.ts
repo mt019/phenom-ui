@@ -30,6 +30,7 @@ export { default as PageShell } from './components/reading/PageShell.vue';
 export { useExpandedSet } from './composables/useExpandedSet';
 export { default as RailLayout } from './components/reading/RailLayout.vue';
 export { default as PdfViewer } from './components/reading/PdfViewer.vue';
+export { default as PdfPage } from './components/reading/PdfPage.vue';
 export { default as SearchField } from './components/reading/SearchField.vue';
 export { default as SearchBox } from './components/reading/SearchBox.vue';
 export { default as HeaderSearch } from './components/reading/HeaderSearch.vue';
