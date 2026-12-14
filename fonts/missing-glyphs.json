@@ -1,0 +1,28 @@
+{
+  "$comment": "站群缺字對照表。每一列是匯文明朝與昭源宋體都沒有、但在 Unicode 有正式碼位的字，由 engineering/glyph-missing-20261214/build_missing_glyphs.py 依 recipe 從匯文明朝的現成字形組出，放在 fonts/HuiwenMincho-missing.woff2。資料層存字本身，不存 IDS；新增一列要同時登記出處。沒有 Unicode 碼位的字不在此表，先查 cjkvi-ids、Unihan 與教育部異體字字典。",
+  "face": "HuiwenMincho-missing.woff2",
+  "family": "Huiwen Mincho Phenom",
+  "entries": [
+    {
+      "char": "𣱶",
+      "codepoint": "U+23C76",
+      "ids": "⿰氵卜",
+      "block": "CJK Unified Ideographs Extension B",
+      "readings": "bǔ",
+      "reference": {
+        "cjkvi-ids": "U+23C76 𣱶 ⿰氵卜",
+        "unihan": "kRSUnicode 85.2；kKangXi 0603.100；kHanYu 31548.060；kMorohashi 17097；kMojiJoho MJ039191",
+        "moe-variants": "教育部《異體字字典》正字 C06064；亦收為正字 濮 (B02320) 之異體 B02320-010"
+      },
+      "sources": [
+        { "work": "《朱家驊先生年譜簡編》", "page": 379, "line": 4, "text": "韓國外交部長𣱶純" },
+        { "work": "《朱家驊先生年譜簡編》", "page": 386, "line": 26, "text": "韓國外交部長𣱶純" }
+      ],
+      "note": "原書勘誤表改作「濮」。",
+      "recipe": {
+        "left": { "from": "汁", "contours": [0, 2, 3] },
+        "right": { "from": "朴", "contours": [1], "dx": -80 }
+      }
+    }
+  ]
+}

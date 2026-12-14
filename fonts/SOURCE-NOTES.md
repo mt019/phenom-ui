@@ -54,3 +54,9 @@ Erikas 兩個字重原本帶的是 130 字的子集，照當時某一個站的�
 font-display 畫的文字（集名、段落標題、講者名、條目名），逐字讀標題字型的 cmap，缺字報出。
 
 my-canvas-lab 的 `npm run fonts:rebuild` 仍從未補字的來源檔重建 Erikas，產物不可複製進本倉。
+
+## 缺字面 HuiwenMincho-missing.woff2（2026-12-14）
+
+《朱家驊先生年譜簡編》379 頁第 4 行、386 頁第 26 行印「韓國外交部長𣱶純」，字為 U+23C76（CJK 擴充 B，部首水加 2 畫，kKangXi 0603.100、kHanYu 31548.060；教育部《異體字字典》正字 C06064，亦收為濮 B02320 的異體 B02320-010）。匯文明朝與昭源宋體都沒有這個碼位。造字前查過 cjkvi-ids 的 ids.txt（`⿰氵卜` 僅此一字）與 Unihan（濮 U+6FEE、朴 U+6734 的 variant 欄都沒有登記它），所以用正式碼位，不走私用區。
+
+組法：氵取匯文明朝「汁」的 0、2、3 號輪廓，卜取「朴」的 1 號輪廓並左移 80 單位，只平移不縮放，筆畫粗細與周圍的字相同。對照表 `fonts/missing-glyphs.json`，腳本與樣張在 `engineering/glyph-missing-20261214/`，檢查 `scripts/check-missing-glyphs.mjs`（資料裡的 IDS 字串、表與字型檔的對應、站內副本與 @font-face）。別的缺字照表加一列，字形取自匯文明朝的現成輪廓。本面尚未進 `src/fonts-local.css`，朱家驊站暫以站內副本供應。

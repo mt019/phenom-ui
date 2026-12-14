@@ -20,6 +20,15 @@ License evidence was read from the actual source TTFs' name tables (IDs 0,
   U+3008/U+3009 rebuilt from the same Huiwen master by
   `scripts/build-angle-bracket-face.mjs` (advance/offset changed, outlines
   untouched). Same CC0 basis as above.
+- `HuiwenMincho-missing.woff2` (1 codepoint, 1.1 KB) — U+23C76 (CJK Unified
+  Ideographs Extension B), absent from Huiwen Mincho and Chiron Sung HK. Outlines
+  taken unchanged (translation only, no scaling) from the same Huiwen master:
+  the 氵 contours of 汁 and the 卜 contour of 朴, composed by
+  `engineering/glyph-missing-20261214/build_missing_glyphs.py` from the recipe in
+  `fonts/missing-glyphs.json`. Family name inside the file is "Huiwen Mincho
+  Phenom". Same CC0 basis as above. Not yet in `src/fonts-local.css` or the
+  external manifest; zhujiahua carries its own copy until the shared layer
+  ships it.
 - `ChironSungHK-fallback-subset.woff2` (17,142 codepoints, 3.38 MB) — Chiron
   Sung HK (昭源宋體), SIL Open Font License 1.1
   (<https://github.com/chiron-fonts/chiron-sung-hk>). unicode-range fallback
