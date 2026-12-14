@@ -30,8 +30,8 @@ export function checkTable(table, faceCmap, baseCmap) {
     seen.add(cp);
     if (typeof e.ids !== 'string' || ![...e.ids].some((c) => IDS_OPERATOR.test(c))) errors.push(`${tag}：ids 欄不是 IDS 字串`);
     if (!Array.isArray(e.sources) || e.sources.length === 0
-      || e.sources.some((s) => !s.work || !Number.isInteger(s.page))) {
-      errors.push(`${tag}：sources 至少一筆，每筆要有 work 與整數 page（出處是書名頁行）`);
+      || e.sources.some((s) => !s.work || !(Number.isInteger(s.page) || (typeof s.locator === 'string' && s.locator)))) {
+      errors.push(`${tag}：sources 至少一筆，每筆要有 work，加整數 page 或字串 locator（出處是書名頁行，或資料庫的檢索位置）`);
     }
     if (!e.recipe?.left || !e.recipe?.right) errors.push(`${tag}：recipe 缺 left 或 right`);
     if (!faceCmap.has(cp)) errors.push(`${tag}：缺字面 ${table.face} 的 cmap 沒有這個碼位`);

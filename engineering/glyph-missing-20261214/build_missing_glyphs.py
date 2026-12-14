@@ -16,16 +16,23 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 DEFAULT_FONT = os.path.expanduser('~/Documents/Font_Library/fonts/HuiwenMincho-Improved.ttf')
 
 
-def take_contours(font, char, indexes, dx):
+def take_contours(font, char, indexes, dx, scale_x=1.0):
     """取 char 字形中指定編號的輪廓，回傳 (座標, 旗標, 輪廓終點) 並平移 dx。"""
     glyf = font['glyf']
     g = glyf[font.getBestCmap()[ord(char)]]
     assert g.numberOfContours > 0, f'{char} 不是單純輪廓字形'
     coords, ends, flags = g.getCoordinates(glyf)
+    sel = []
+    start = 0
+    for i, end in enumerate(ends):
+        if i in indexes:
+            sel += [x for x, _ in coords[start:end + 1]]
+        start = end + 1
+    x0 = min(sel)  # 水平縮放以所取輪廓的左緣為軸，筆畫粗細隨縮放而變，recipe 只在必要時才設 scale_x
     out_c, out_f, out_e, start = [], [], [], 0
     for i, end in enumerate(ends):
         if i in indexes:
-            out_c += [(x + dx, y) for x, y in coords[start:end + 1]]
+            out_c += [(round(x0 + (x - x0) * scale_x) + dx, y) for x, y in coords[start:end + 1]]
             out_f += [f & 1 for f in flags[start:end + 1]]  # 只留 on-curve 位元
             out_e.append(len(out_c) - 1)
         start = end + 1
@@ -40,7 +47,7 @@ def compose(font, recipe, right_dx=None):
         dx = r.get('dx', 0)
         if side == 'right' and right_dx is not None:
             dx = right_dx
-        c, f, e = take_contours(font, r['from'], set(r['contours']), dx)
+        c, f, e = take_contours(font, r['from'], set(r['contours']), dx, r.get('scale_x', 1.0))
         ends += [x + len(coords) for x in e]
         coords += c
         flags += f

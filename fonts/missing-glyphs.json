@@ -15,13 +15,75 @@
         "moe-variants": "教育部《異體字字典》正字 C06064；亦收為正字 濮 (B02320) 之異體 B02320-010"
       },
       "sources": [
-        { "work": "《朱家驊先生年譜簡編》", "page": 379, "line": 4, "text": "韓國外交部長𣱶純" },
-        { "work": "《朱家驊先生年譜簡編》", "page": 386, "line": 26, "text": "韓國外交部長𣱶純" }
+        {
+          "work": "《朱家驊先生年譜簡編》",
+          "page": 379,
+          "line": 4,
+          "text": "韓國外交部長𣱶純"
+        },
+        {
+          "work": "《朱家驊先生年譜簡編》",
+          "page": 386,
+          "line": 26,
+          "text": "韓國外交部長𣱶純"
+        }
       ],
       "note": "原書勘誤表改作「濮」。",
       "recipe": {
-        "left": { "from": "汁", "contours": [0, 2, 3] },
-        "right": { "from": "朴", "contours": [1], "dx": -80 }
+        "left": {
+          "from": "汁",
+          "contours": [
+            0,
+            2,
+            3
+          ]
+        },
+        "right": {
+          "from": "朴",
+          "contours": [
+            1
+          ],
+          "dx": -80
+        }
+      }
+    },
+    {
+      "char": "𤰩",
+      "codepoint": "U+24C29",
+      "ids": "⿰田予",
+      "block": "CJK Unified Ideographs Extension B",
+      "readings": "yú",
+      "reference": {
+        "cjkvi-ids": "U+24C29 𤰩 ⿰田予",
+        "unihan": "kRSUnicode 102.4；kTotalStrokes 9；kKangXi 0760.080；kHanYu 42535.050；kMorohashi 21765；kSBGY 068.06；kMojiJoho MJ041353；kFanqie 以諸"
+      },
+      "sources": [
+        {
+          "work": "中央研究院近代史研究所近現代人物資訊整合系統，朱經農（peopleId ktvlwxnlfwfxnxw）",
+          "locator": "異名欄「有𤰩」，與有昀、有町、有畇並列"
+        }
+      ],
+      "note": "資料庫原文即作此字，非辨讀錯字。",
+      "recipe": {
+        "left": {
+          "from": "畋",
+          "contours": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "dx": 30
+        },
+        "right": {
+          "from": "杼",
+          "contours": [
+            0
+          ],
+          "dx": 113,
+          "scale_x": 0.8
+        }
       }
     }
   ]
