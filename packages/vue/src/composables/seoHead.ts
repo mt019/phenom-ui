@@ -101,7 +101,7 @@ export function applySeoHead({ page, site = {}, pathname, itemList }: {
       mainEntityOfPage: url,
     } : {}),
   };
-  const graph = [
+  const graph: Record<string, unknown>[] = [
     { '@type': 'Organization', '@id': `${siteUrl}/#org`, name: siteName, url: `${siteUrl}/`, logo: { '@type': 'ImageObject', url: logo } },
     { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: `${siteUrl}/`, name: siteName, inLanguage: language, description: siteDescription, publisher: { '@id': `${siteUrl}/#org` } },
     primary,
@@ -113,7 +113,7 @@ export function applySeoHead({ page, site = {}, pathname, itemList }: {
   ];
   if (typeof metadata.buildSchema === 'function') {
     const extra = metadata.buildSchema(siteUrl, url);
-    if (Array.isArray(extra)) graph.push(...extra);
+    if (Array.isArray(extra)) graph.push(...(extra as Record<string, unknown>[]));
   }
   if (Array.isArray(itemList) && itemList.length) {
     graph.push({
