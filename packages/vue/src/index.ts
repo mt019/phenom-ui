@@ -13,6 +13,8 @@ export { default as BackLink } from './components/reading/BackLink.vue';
 export { default as PageIdentity } from './components/reading/PageIdentity.vue';
 export { default as AppearanceMenu } from './components/reading/AppearanceMenu.vue';
 export { default as Dropdown } from './components/reading/Dropdown.vue';
+export { default as MenuButton } from './components/reading/MenuButton.vue';
+export { default as SegmentedControl } from './components/reading/SegmentedControl.vue';
 export { default as FilterBar } from './components/reading/FilterBar.vue';
 export { default as SectionLink } from './components/reading/SectionLink.vue';
 export { default as ArticleMeta } from './components/reading/ArticleMeta.vue';

@@ -193,3 +193,24 @@ test('改以 Reka UI 為底的五個互動元件：伺服器端渲染不報錯�
   assert.equal([...tabs.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]).join(), '-1,0', 'roving tabindex：只有選中的分頁在 Tab 序列內');
   assert.equal(tabs.match(/aria-controls="p"/g).length, 2);
 });
+
+test('MenuButton 與 SegmentedControl：伺服器端渲染不碰 window，面板沒開不輸出內容，單選分段帶 aria', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const [MenuButton, SegmentedControl] = await Promise.all(['MenuButton.vue', 'SegmentedControl.vue'].map(load));
+  const menu = await render(MenuButton, { label: '檢視' }, { default: () => h('p', '面板內容') });
+  assert.match(menu, />檢視</);
+  assert.match(menu, /aria-haspopup="dialog"/);
+  assert.match(menu, /aria-expanded="false"/);
+  assert.doesNotMatch(menu, /role="menu"/);
+  assert.equal(menu.includes('面板內容'), false, '面板沒開，不輸出內容');
+  const options = [
+    { value: 'a', label: '行憲後', detail: '釋字', count: 5 },
+    { value: 'b', label: '行憲前' },
+  ];
+  const seg = await render(SegmentedControl, { modelValue: 'a', options, ariaLabel: '範圍' });
+  assert.match(seg, /aria-label="範圍"/);
+  assert.match(seg, /行憲後/);
+  assert.match(seg, /hidden[^"]*sm:inline[^"]*">釋字/, 'detail 在 sm 以下隱藏');
+  assert.equal(seg.match(/data-state="on"/g)?.length, 1, '單選：只有一項為 on');
+  assert.match([...seg.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]).join(), /0,-1$/, 'roving tabindex：只有選中的項在 Tab 序列內');
+});
