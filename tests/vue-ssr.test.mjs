@@ -253,3 +253,18 @@ test('CiteBlock：伺服器端渲染輸出第一種格式的文字與複製鈕�
   const bare = await render(Cite, { formats: [{ key: 'zh', label: '中文', text: 'x' }], title: '' });
   assert.doesNotMatch(bare, /<h2/, '空標題不畫 h2');
 });
+
+test('RangeSlider：伺服器端渲染不碰 window，用 Reka Slider、帶 aria，不輸出原生 range', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const RangeSlider = await load('RangeSlider.vue');
+  const html = await render(RangeSlider, { modelValue: 1990, min: 1948, max: 2026, ariaLabel: '選年份' });
+  assert.doesNotMatch(html, /type="range"/, '不得是原生 range');
+  assert.match(html, /role="slider"/);
+  assert.match(html, /aria-label="選年份"/);
+  assert.match(html, /aria-valuemin="1948"/);
+  assert.match(html, /aria-valuemax="2026"/);
+  // aria-valuenow 由瀏覽器端補上；伺服器端以已選範圍的比例核對值：(2026-1990)/(2026-1948) = 46.15%。
+  assert.match(html, /right:46\.15/);
+  const empty = await render(RangeSlider, { modelValue: null, min: 1948, max: 2026, ariaLabel: '選年份' });
+  assert.match(empty, /right:0%/, '未選時停在 max');
+});
