@@ -26,7 +26,7 @@ const emit = defineEmits<{ (e: 'search', value: string): void; (e: 'clear-token'
 const slots = defineSlots<{ info?: () => any }>();
 const draft = ref(props.value);
 const input = ref<HTMLInputElement>();
-let composing = false;
+let composing = false as boolean;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** 外部改了查詢（網址回上一頁等）時由呼叫端同步進框。 */
