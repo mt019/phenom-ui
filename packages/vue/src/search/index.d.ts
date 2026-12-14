@@ -134,6 +134,7 @@ export function countRoles(
 ): Record<PersonRole, number>;
 
 export function escapeHtml(text: unknown): string;
+export function markHtml(text: unknown, terms?: string[]): string;
 export function windowSnippetHtml(
   text: unknown,
   options?: {
