@@ -93,6 +93,7 @@ function markSide(n: string | null) {
   for (const el of markers())
     el.classList.toggle('is-side-active', n !== null && el.dataset.note === n);
 }
+// 註可帶 html（資料層產出，含斜體 <i> 與小型大寫 .sc），頁緣註與浮卡優先用它，否則用 text
 // 頁緣註開著時不彈浮卡：滑過頁緣那條或正文註號，只標亮兩端，長註在頁緣原位展開成全文
 function sideEnter(x: any) {
   markSide(x.n);
@@ -287,7 +288,9 @@ onBeforeUnmount(() => {
               }
             : {}
         "
-        >{{ x.note.text }}</span
+        ><span v-if="x.note.html" v-html="x.note.html" /><template v-else>{{
+          x.note.text
+        }}</template></span
       ></div
     ></div
   ><div
@@ -321,9 +324,11 @@ onBeforeUnmount(() => {
           ><span class="font-accent tabular-nums text-ink-faint">{{ active.note.n }}</span
           ><span v-if="active.note.label" class="ml-2">{{ active.note.label }}</span></span
         ><span
-          v-if="active.note.kind === 'note' && active.note.text"
+          v-if="active.note.kind === 'note' && (active.note.html || active.note.text)"
           class="mt-1.5 block text-ink-muted"
-          >{{ active.note.text }}</span
+          ><span v-if="active.note.html" v-html="active.note.html" /><template v-else>{{
+            active.note.text
+          }}</template></span
         ><span
           v-if="active.note.quote"
           class="mt-1.5 block border-l-2 border-line pl-2 text-ink-muted"

@@ -527,3 +527,11 @@ h3 {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+/* 小型大寫（資料層 <span class="sc">，英美引註的作者、書名、期刊名）：全域生效，頁緣註與浮卡也用得到。
+   body 設了 font-synthesis: none，這裡單獨允許合成小型大寫，字型沒有小型大寫字形時才看得到效果。*/
+.sc {
+  font-variant-caps: small-caps;
+  font-synthesis: small-caps;
+  letter-spacing: 0.02em;
+}
