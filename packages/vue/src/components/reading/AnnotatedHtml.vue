@@ -41,7 +41,7 @@ function close() {
   active.value = null;
 }
 // 頁緣註（sidenotes）：1024px 以上把每條註排在正文欄右側，對齊註號所在那一行；相鄰太近者往下推，
-// 不重疊。註號自成一欄、續行對齊文字開頭（懸掛縮排）。註文超過 LONG 字只顯示前三行，滑過才彈浮卡看全文；短註滑過正文註號時只標亮頁緣那條。
+// 不重疊。註號自成一欄、續行對齊文字開頭（懸掛縮排）。註文超過 LONG 字只顯示前三行，滑過該條或正文註號時原位展開全文、墊紙色底蓋住下方；頁緣註開著時不彈浮卡。
 // 版面要讓出右欄：ArticleLayout 傳 sidenotes。窄螢幕不顯示，仍用浮卡與文末註釋。
 const LONG = 120;
 const sideMode = inject(SIDENOTE_MODE, ref<'notes' | 'toc'>('notes'));
@@ -93,16 +93,15 @@ function markSide(n: string | null) {
   for (const el of markers())
     el.classList.toggle('is-side-active', n !== null && el.dataset.note === n);
 }
+// 頁緣註開著時不彈浮卡：滑過頁緣那條或正文註號，只標亮兩端，長註在頁緣原位展開成全文
 function sideEnter(x: any) {
   markSide(x.n);
-  if (x.long) show(x.el, true);
 }
-function sideLeave(x: any) {
+function sideLeave() {
   markSide(null);
-  if (x.long) hide();
 }
 function show(element: HTMLElement, immediate = false) {
-  if (railOn.value && element.dataset.note && !isLong(byNumber.value.get(element.dataset.note))) {
+  if (railOn.value && element.dataset.note) {
     markSide(element.dataset.note);
     return;
   }
@@ -262,7 +261,7 @@ onBeforeUnmount(() => {
       :key="x.n"
       data-side
       @mouseenter="sideEnter(x)"
-      @mouseleave="sideLeave(x)"
+      @mouseleave="sideLeave()"
       :style="{
         position: 'absolute',
         top: x.top + 'px',
@@ -274,11 +273,12 @@ onBeforeUnmount(() => {
       :class="[
         'border-l-2 pl-2 text-token-xs leading-relaxed transition-colors duration-fast',
         sideActive === x.n ? 'border-accent text-ink' : 'border-transparent text-ink-muted',
+        sideActive === x.n && x.long ? 'z-[2] bg-paper pb-2' : '',
       ]"
       ><span class="font-accent tabular-nums text-ink-faint">{{ x.n }}</span
       ><span
         :style="
-          x.long
+          x.long && sideActive !== x.n
             ? {
                 display: '-webkit-box',
                 WebkitLineClamp: 3,
