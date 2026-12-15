@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import {
+  computed,
+  inject,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
+import { SIDENOTE_MODE } from '../../composables/sidenoteMode';
 import { useRouter } from 'vue-router';
 import { ArrowRight, ExternalLink } from 'lucide-vue-next';
 import MathText from './MathText.vue';
@@ -34,6 +44,7 @@ function close() {
 // 不重疊。註號自成一欄、續行對齊文字開頭（懸掛縮排）。註文超過 LONG 字只顯示前三行，滑過才彈浮卡看全文；短註滑過正文註號時只標亮頁緣那條。
 // 版面要讓出右欄：ArticleLayout 傳 sidenotes。窄螢幕不顯示，仍用浮卡與文末註釋。
 const LONG = 120;
+const sideMode = inject(SIDENOTE_MODE, ref<'notes' | 'toc'>('notes'));
 const rail = ref<HTMLElement>(),
   railOn = ref(false),
   placed = shallowRef<any[]>([]),
@@ -218,11 +229,12 @@ onMounted(() => {
   if (props.sidenotes && typeof window !== 'undefined') {
     mq = window.matchMedia('(min-width: 1024px)');
     const sync = () => {
-      railOn.value = !!mq?.matches;
+      railOn.value = !!mq?.matches && sideMode.value === 'notes';
       if (!railOn.value) markSide(null);
       layoutRail();
     };
     mq.addEventListener('change', sync);
+    watch(sideMode, sync);
     sync();
     ro = new ResizeObserver(() => layoutRail());
     if (container.value) ro.observe(container.value);

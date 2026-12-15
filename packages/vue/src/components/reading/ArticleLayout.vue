@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, h, ref } from 'vue';
+import { computed, h, onMounted, provide, ref } from 'vue';
+import { SIDENOTE_MODE } from '../../composables/sidenoteMode';
+import SegmentedControl from './SegmentedControl.vue';
 import { useHeadings } from '../../composables/useHeadings';
 import { useAnchorScroll } from '../../composables/anchorScroll.js';
 import PageIdentity from './PageIdentity.vue';
@@ -35,7 +37,7 @@ const props = withDefaults(
     siteNav?: any;
     keepReadingWidth?: boolean;
     citeKey?: any;
-    /* 頁緣註版面：右欄留空給 AnnotatedHtml 的頁緣註（同時傳 sidenotes），本頁目次改排左欄，
+    /* 頁緣註版面：右欄頂端「頁緣註｜目次」切換（SegmentedControl），預設頁緣註（AnnotatedHtml 同時傳 sidenotes）；
        左欄原有的 nav 收成可展開的一節放在目次上方。 */
     sidenotes?: boolean;
   }>(),
@@ -52,8 +54,30 @@ const reserve = computed(() => props.aside || !props.hideToc || props.sidenotes)
   tocList = computed(() => props.tocItems ?? items.value),
   show = computed(
     () => !props.aside && !props.sidenotes && reserve.value && tocList.value.length > 0,
-  ),
-  leftToc = computed(() => props.sidenotes && !props.hideToc && tocList.value.length > 0);
+  );
+// 頁緣註版面的右欄：「頁緣註」或「目次」擇一，選擇存 localStorage 跨篇沿用；AnnotatedHtml 以 inject 讀取
+const SIDE_KEY = 'phenom-side-mode';
+const sideMode = ref<'notes' | 'toc'>('notes');
+const sideOptions = [
+  { value: 'notes', label: '頁緣註' },
+  { value: 'toc', label: '目次' },
+];
+function setSideMode(v: string) {
+  sideMode.value = v === 'toc' ? 'toc' : 'notes';
+  try {
+    localStorage.setItem(SIDE_KEY, sideMode.value);
+  } catch {
+    /* 無痕視窗等不可寫 */
+  }
+}
+onMounted(() => {
+  try {
+    if (localStorage.getItem(SIDE_KEY) === 'toc') sideMode.value = 'toc';
+  } catch {
+    /* 同上 */
+  }
+});
+provide(SIDENOTE_MODE, sideMode);
 const toc = () =>
   h(TableOfContents, { items: tocList.value, active: active.value, label: props.tocLabel });
 const panels = computed(() =>
@@ -70,7 +94,7 @@ const panels = computed(() =>
     props.aside
       ? { key: 'aside', side: 'right', label: props.asideLabel, content: props.aside }
       : null,
-    show.value || leftToc.value
+    show.value || (props.sidenotes && !props.hideToc && tocList.value.length > 0)
       ? { key: 'toc', side: 'right', label: props.tocLabel, content: toc() }
       : null,
   ].filter(Boolean),
@@ -102,20 +126,8 @@ const panels = computed(() =>
           ><div class="mt-2"><VNodeOutlet :content="navBrand" /></div></details
         ><div v-else-if="navBrand" class="shrink-0"><VNodeOutlet :content="navBrand" /></div
         ><div
-          v-if="!leftToc"
           class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]"
-          ><VNodeOutlet :content="nav" /></div
-        ><div v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3"
-          ><details v-if="nav" class="group mb-4 border-b border-line-soft pb-3 text-token-xs"
-            ><summary
-              class="flex cursor-pointer list-none items-baseline gap-2 text-ink-muted transition-colors duration-fast hover:text-accent [&::-webkit-details-marker]:hidden"
-              ><span class="min-w-0 flex-1">{{ mobileNavLabel ?? '篇目' }}</span
-              ><span class="shrink-0 text-ink-faint group-open:text-accent">展開</span></summary
-            ><div class="mt-2"><VNodeOutlet :content="nav" /></div></details
-          ><TableOfContents
-            :label="tocLabel"
-            :items="tocList"
-            :active="active" /></div></div></aside
+          ><VNodeOutlet :content="nav" /></div></div></aside
     ><article :class="['min-w-0', scaleContent ? 'reader-scale' : '']"
       ><header class="mb-8"
         ><PageIdentity
@@ -128,9 +140,21 @@ const panels = computed(() =>
     ><aside v-if="aside" class="hidden lg:block"
       ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
         ><VNodeOutlet :content="aside" /></div></aside
-    ><aside v-if="sidenotes && !aside" class="hidden lg:block" aria-hidden="true" /><aside
-      v-if="show"
-      class="hidden lg:block"
+    ><aside v-if="sidenotes && !aside" class="hidden lg:block"
+      ><div
+        class="sticky top-16 z-[1] max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
+        ><div class="bg-paper pb-3"
+          ><SegmentedControl
+            :model-value="sideMode"
+            :options="sideOptions"
+            ariaLabel="右欄顯示頁緣註或本頁目次"
+            @update:model-value="setSideMode" /></div
+        ><TableOfContents
+          v-if="sideMode === 'toc'"
+          :label="tocLabel"
+          :items="tocList"
+          :active="active" /></div></aside
+    ><aside v-if="show" class="hidden lg:block"
       ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
         ><TableOfContents :label="tocLabel" :items="tocList" :active="active" /></div></aside
     ><MobileRail :panels="panels"
