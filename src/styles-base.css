@@ -535,3 +535,9 @@ h3 {
   font-synthesis: small-caps;
   letter-spacing: 0.02em;
 }
+
+/* 斜體（資料層 <i>，只包外文：拉丁片語、判決名稱）：字型無斜體字面，單獨允許合成；中文不會被標成 <i> */
+i,
+em {
+  font-synthesis: style;
+}
