@@ -15,8 +15,8 @@
   display: inline-block;
   width: 0;
   height: 1.1em;
-  margin: 0 2px;
-  border-left: 1px solid var(--c-line);
+  margin: 0;
+  border-left: 1px solid var(--c-line-soft);
   vertical-align: -0.15em;
   text-indent: 0;
   font-size: 0;
