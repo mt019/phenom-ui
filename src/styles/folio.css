@@ -1,7 +1,8 @@
 /* 原書頁碼的頁緣標記（全站共用；Prose 載入）。
  *
  * 正文 HTML 在原書換頁處放 <span class="pg" data-page="131"></span>：
- *   - 1024px 以上：該處留一條細的定位線，頁碼數字排在那一行左側的頁緣外（絕對定位、top 不設，
+ *   - 1024px 以上：該處留一條細的定位線，頁碼數字排在那一行左側的頁緣外，靠右對齊正文左緣、不換行
+ *     （連續頁合成「843–844」時寬度隨字數；絕對定位、top 不設，
  *     垂直位置就是定位線所在那一行）。
  *   - 1024px 以下沒有頁緣：收回行內小字〔131〕。
  * 只有頁碼這種幾個字的固定標記放頁緣；註文長短不一，仍用註號浮卡（AnnotatedHtml）。
@@ -23,8 +24,8 @@
 .prose-body .pg::after {
   content: attr(data-page);
   position: absolute;
-  left: -2.75rem;
-  width: 2rem;
+  right: calc(100% + 0.75rem);
+  white-space: nowrap;
   text-align: right;
   color: var(--c-ink-faint);
   font-size: var(--text-xs);
