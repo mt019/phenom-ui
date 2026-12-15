@@ -143,11 +143,15 @@ const panels = computed(() =>
     ><aside v-if="sidenotes && !aside" class="hidden lg:block"
       ><div
         class="sticky top-16 z-[1] max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
-        ><div class="bg-paper pb-3"
+        ><div class="mb-3 border-b border-line-soft bg-paper pb-2"
           ><SegmentedControl
             :model-value="sideMode"
             :options="sideOptions"
             ariaLabel="右欄顯示頁緣註或本頁目次"
+            rootClass="gap-4"
+            itemClass="phenom-focusable py-0.5 text-token-xs transition-colors duration-fast"
+            activeClass="text-ink underline decoration-1 underline-offset-[5px]"
+            inactiveClass="text-ink-faint hover:text-ink-muted"
             @update:model-value="setSideMode" /></div
         ><TableOfContents
           v-if="sideMode === 'toc'"
