@@ -143,7 +143,7 @@ const panels = computed(() =>
     ><aside v-if="sidenotes && !aside" class="hidden lg:block"
       ><div
         class="sticky top-12 z-[1] max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain pb-10"
-        ><div class="sticky top-0 mb-3 border-b border-line-soft bg-paper pb-2 pt-4"
+        ><div class="sticky top-0 mb-3 border-b border-line-soft bg-paper pb-1.5 pt-2"
           ><SegmentedControl
             :model-value="sideMode"
             :options="sideOptions"
@@ -152,7 +152,17 @@ const panels = computed(() =>
             itemClass="phenom-focusable py-0.5 text-token-xs transition-colors duration-fast"
             activeClass="text-ink underline decoration-1 underline-offset-[5px]"
             inactiveClass="text-ink-faint hover:text-ink-muted"
-            @update:model-value="setSideMode" /></div
+            @update:model-value="setSideMode" /><div
+            aria-hidden="true"
+            :style="{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: '100%',
+              height: '1.25rem',
+              background: 'linear-gradient(var(--c-paper), transparent)',
+              pointerEvents: 'none',
+            }" /></div
         ><TableOfContents
           v-if="sideMode === 'toc'"
           :label="tocLabel"
