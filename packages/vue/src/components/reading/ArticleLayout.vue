@@ -35,6 +35,9 @@ const props = withDefaults(
     siteNav?: any;
     keepReadingWidth?: boolean;
     citeKey?: any;
+    /* 頁緣註版面：右欄留空給 AnnotatedHtml 的頁緣註（同時傳 sidenotes），本頁目次改排左欄，
+       左欄原有的 nav 收成可展開的一節放在目次上方。 */
+    sidenotes?: boolean;
   }>(),
   { tocLabel: '本頁目次', tocLevels: () => [2, 3], asideLabel: '本頁', scaleContent: true },
 );
@@ -45,9 +48,12 @@ const { items, active } = useHeadings(
   () => props.tocLevels,
 );
 useAnchorScroll();
-const reserve = computed(() => props.aside || !props.hideToc),
+const reserve = computed(() => props.aside || !props.hideToc || props.sidenotes),
   tocList = computed(() => props.tocItems ?? items.value),
-  show = computed(() => !props.aside && reserve.value && tocList.value.length > 0);
+  show = computed(
+    () => !props.aside && !props.sidenotes && reserve.value && tocList.value.length > 0,
+  ),
+  leftToc = computed(() => props.sidenotes && !props.hideToc && tocList.value.length > 0);
 const toc = () =>
   h(TableOfContents, { items: tocList.value, active: active.value, label: props.tocLabel });
 const panels = computed(() =>
@@ -64,7 +70,9 @@ const panels = computed(() =>
     props.aside
       ? { key: 'aside', side: 'right', label: props.asideLabel, content: props.aside }
       : null,
-    show.value ? { key: 'toc', side: 'right', label: props.tocLabel, content: toc() } : null,
+    show.value || leftToc.value
+      ? { key: 'toc', side: 'right', label: props.tocLabel, content: toc() }
+      : null,
   ].filter(Boolean),
 );
 </script>
@@ -94,8 +102,20 @@ const panels = computed(() =>
           ><div class="mt-2"><VNodeOutlet :content="navBrand" /></div></details
         ><div v-else-if="navBrand" class="shrink-0"><VNodeOutlet :content="navBrand" /></div
         ><div
+          v-if="!leftToc"
           class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]"
-          ><VNodeOutlet :content="nav" /></div></div></aside
+          ><VNodeOutlet :content="nav" /></div
+        ><div v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3"
+          ><details v-if="nav" class="group mb-4 border-b border-line-soft pb-3 text-token-xs"
+            ><summary
+              class="flex cursor-pointer list-none items-baseline gap-2 text-ink-muted transition-colors duration-fast hover:text-accent [&::-webkit-details-marker]:hidden"
+              ><span class="min-w-0 flex-1">{{ mobileNavLabel ?? '篇目' }}</span
+              ><span class="shrink-0 text-ink-faint group-open:text-accent">展開</span></summary
+            ><div class="mt-2"><VNodeOutlet :content="nav" /></div></details
+          ><TableOfContents
+            :label="tocLabel"
+            :items="tocList"
+            :active="active" /></div></div></aside
     ><article :class="['min-w-0', scaleContent ? 'reader-scale' : '']"
       ><header class="mb-8"
         ><PageIdentity
@@ -108,7 +128,9 @@ const panels = computed(() =>
     ><aside v-if="aside" class="hidden lg:block"
       ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
         ><VNodeOutlet :content="aside" /></div></aside
-    ><aside v-if="show" class="hidden lg:block"
+    ><aside v-if="sidenotes && !aside" class="hidden lg:block" aria-hidden="true" /><aside
+      v-if="show"
+      class="hidden lg:block"
       ><div class="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
         ><TableOfContents :label="tocLabel" :items="tocList" :active="active" /></div></aside
     ><MobileRail :panels="panels"

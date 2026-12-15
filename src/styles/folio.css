@@ -49,3 +49,8 @@
     content: '〔' attr(data-page) '〕';
   }
 }
+
+/* 頁緣註（AnnotatedHtml sidenotes）：滑過頁緣那條註時，正文裡對應的註號標亮 */
+.prose-body [data-note].is-side-active {
+  color: var(--c-accent);
+}

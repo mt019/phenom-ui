@@ -5,7 +5,13 @@ import { ArrowRight, ExternalLink } from 'lucide-vue-next';
 import MathText from './MathText.vue';
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
-  defineProps<{ html: string; notes?: any[]; terms?: Record<string, any>; className?: string }>(),
+  defineProps<{
+    html: string;
+    notes?: any[];
+    terms?: Record<string, any>;
+    className?: string;
+    sidenotes?: boolean;
+  }>(),
   { notes: () => [], terms: () => ({}) },
 );
 const router = useRouter(),
@@ -24,7 +30,71 @@ function close() {
   pinned.value = false;
   active.value = null;
 }
+// 頁緣註（sidenotes）：1024px 以上把每條註排在正文欄右側，對齊註號所在那一行；相鄰太近者往下推，
+// 不重疊。註文超過 LONG 字只顯示前三行，滑過才彈浮卡看全文；短註滑過正文註號時只標亮頁緣那條。
+// 版面要讓出右欄：ArticleLayout 傳 sidenotes。窄螢幕不顯示，仍用浮卡與文末註釋。
+const LONG = 120;
+const rail = ref<HTMLElement>(),
+  railOn = ref(false),
+  placed = shallowRef<any[]>([]),
+  sideActive = ref<string | null>(null);
+let mq: MediaQueryList | null = null,
+  ro: ResizeObserver | null = null;
+const isLong = (note: any) => `${note?.text ?? ''}${note?.quote ?? ''}`.length > LONG;
+function markers() {
+  return [...(container.value?.querySelectorAll<HTMLElement>('[data-note]') ?? [])].filter(
+    (m) => !m.closest('.endnotes'),
+  );
+}
+async function layoutRail() {
+  if (!railOn.value) return;
+  await nextTick();
+  if (!rail.value) return;
+  const base = rail.value.getBoundingClientRect().top;
+  const seen = new Set<string>();
+  const list: any[] = [];
+  for (const el of markers()) {
+    const n = el.dataset.note!;
+    const note = byNumber.value.get(n);
+    if (seen.has(n) || !note) continue;
+    seen.add(n);
+    list.push({
+      n,
+      note,
+      el,
+      anchor: el.getBoundingClientRect().top - base,
+      long: isLong(note),
+      top: 0,
+    });
+  }
+  placed.value = list.map((x) => ({ ...x, top: x.anchor }));
+  await nextTick();
+  const boxes = [...(rail.value?.querySelectorAll<HTMLElement>('[data-side]') ?? [])];
+  let bottom = -Infinity;
+  placed.value = placed.value.map((x, i) => {
+    const top = Math.max(x.anchor, bottom + 10);
+    bottom = top + (boxes[i]?.offsetHeight ?? 0);
+    return { ...x, top };
+  });
+}
+function markSide(n: string | null) {
+  sideActive.value = n;
+  for (const el of markers())
+    el.classList.toggle('is-side-active', n !== null && el.dataset.note === n);
+}
+function sideEnter(x: any) {
+  markSide(x.n);
+  if (x.long) show(x.el, true);
+}
+function sideLeave(x: any) {
+  markSide(null);
+  if (x.long) hide();
+}
 function show(element: HTMLElement, immediate = false) {
+  if (railOn.value && element.dataset.note && !isLong(byNumber.value.get(element.dataset.note))) {
+    markSide(element.dataset.note);
+    return;
+  }
   clearTimeout(closeTimer);
   clearTimeout(openTimer);
   const payload = element.dataset.term
@@ -39,6 +109,7 @@ function keepOpen() {
   clearTimeout(closeTimer);
 }
 function hide() {
+  if (railOn.value && sideActive.value && !active.value) markSide(null);
   clearTimeout(openTimer);
   if (!pinned.value) {
     clearTimeout(closeTimer);
@@ -136,14 +207,34 @@ watch(active, async (value) => {
   await nextTick();
   frame = requestAnimationFrame(place);
 });
-watch(() => props.html, close);
+watch(
+  () => props.html,
+  () => {
+    close();
+    layoutRail();
+  },
+);
 onMounted(() => {
+  if (props.sidenotes && typeof window !== 'undefined') {
+    mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      railOn.value = !!mq?.matches;
+      if (!railOn.value) markSide(null);
+      layoutRail();
+    };
+    mq.addEventListener('change', sync);
+    sync();
+    ro = new ResizeObserver(() => layoutRail());
+    if (container.value) ro.observe(container.value);
+    document.fonts?.ready.then(() => layoutRail());
+  }
   document.addEventListener('keydown', key);
   document.addEventListener('pointerdown', outside);
   window.addEventListener('scroll', place, true);
   window.addEventListener('resize', place);
 });
 onBeforeUnmount(() => {
+  ro?.disconnect();
   close();
   cancelAnimationFrame(frame);
   document.removeEventListener('keydown', key);
@@ -153,7 +244,35 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <div
+  <div v-if="railOn" ref="rail" class="relative h-0" aria-hidden="true"
+    ><div
+      v-for="x in placed"
+      :key="x.n"
+      data-side
+      @mouseenter="sideEnter(x)"
+      @mouseleave="sideLeave(x)"
+      :style="{
+        position: 'absolute',
+        top: x.top + 'px',
+        left: 'calc(100% + 3rem)',
+        width: '14rem',
+        ...(x.long
+          ? {
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }
+          : {}),
+      }"
+      :class="[
+        'border-l-2 pl-2 text-token-xs leading-relaxed transition-colors duration-fast',
+        sideActive === x.n ? 'border-accent text-ink' : 'border-transparent text-ink-muted',
+      ]"
+      ><span class="mr-1 font-accent tabular-nums text-ink-faint">{{ x.n }}</span
+      >{{ x.note.text }}</div
+    ></div
+  ><div
     ref="container"
     v-bind="$attrs"
     :class="className"
