@@ -48,6 +48,18 @@ export { default as Tabs } from './components/reading/Tabs.vue';
 export { default as FacetFilterBar } from './components/reading/FacetFilterBar.vue';
 
 export { default as BookTree } from './components/reading/BookTree.vue';
+export { default as ReadingStream } from './components/reading/ReadingStream.vue';
+export type { StreamItem, StreamSsrOptions, StreamGroup } from './components/reading/readingStream';
+export { useActiveByLine, defaultLine } from './composables/useActiveByLine';
+export type { ActiveByLineOptions } from './composables/useActiveByLine';
+export { useScrollAnchor } from './composables/useScrollAnchor';
+export type { ScrollAnchorOptions } from './composables/useScrollAnchor';
+export { useSegmentLoader } from './composables/useSegmentLoader';
+export type {
+  SegmentLoader,
+  SegmentLoaderOptions,
+  SegmentState,
+} from './composables/useSegmentLoader';
 export { default as Eyebrow } from './components/reading/Eyebrow.vue';
 export { default as HoverCard } from './components/reading/HoverCard.vue';
 export { default as Math } from './components/reading/Math.vue';

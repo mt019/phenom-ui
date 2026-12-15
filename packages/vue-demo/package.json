@@ -11,7 +11,7 @@
     "test:ssr": "vite build --ssr tests/ssr-entry.ts --outDir .ssr-tests && node tests/ssr-check.mjs"
   },
   "dependencies": {
-    "@phenomcanvas/ui-vue": "file:vendor/phenomcanvas-ui-vue-0.3.0.tgz",
+    "@phenomcanvas/ui-vue": "file:vendor/phenomcanvas-ui-vue-0.7.22.tgz",
     "vue": "3.5.44",
     "vue-router": "5.4.0"
   },

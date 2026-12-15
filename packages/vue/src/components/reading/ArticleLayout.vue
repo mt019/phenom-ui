@@ -40,14 +40,24 @@ const props = withDefaults(
     /* 頁緣註版面：右欄頂端「頁緣註｜目次」切換（SegmentedControl），預設頁緣註（AnnotatedHtml 同時傳 sidenotes）；
        左欄原有的 nav 收成可展開的一節放在目次上方。 */
     sidenotes?: boolean;
+    /* 預設 true：掛載後掃正文標題、監看子樹變動。連續閱讀流（ReadingStream）傳 false，
+       流內每載入一項就會重讀全部標題並重建觀察器；目次改由 tocItems 給。 */
+    scanHeadings?: boolean;
   }>(),
-  { tocLabel: '本頁目次', tocLevels: () => [2, 3], asideLabel: '本頁', scaleContent: true },
+  {
+    tocLabel: '本頁目次',
+    tocLevels: () => [2, 3],
+    asideLabel: '本頁',
+    scaleContent: true,
+    scanHeadings: true,
+  },
 );
 const body = ref<HTMLElement>();
 const { items, active } = useHeadings(
   body,
   () => props.tocKey,
   () => props.tocLevels,
+  () => props.scanHeadings,
 );
 useAnchorScroll();
 const reserve = computed(() => props.aside || !props.hideToc || props.sidenotes),
