@@ -37,6 +37,13 @@
   margin: 0;
 }
 @media (max-width: 1023px) {
+  /* 頁碼單獨一行（段落或標題之前）：桌機排在頁緣、此行高 0；窄螢幕數字回到行內，此行要恢復高度，否則壓到下一行 */
+  .prose-body .pg-line {
+    height: auto;
+    margin: 0 0 0.2em;
+    line-height: 1.4;
+    text-indent: 0;
+  }
   .prose-body .pg {
     width: auto;
     height: auto;
