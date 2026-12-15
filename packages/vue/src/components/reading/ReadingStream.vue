@@ -110,6 +110,26 @@ const stateOf = (item: StreamItem) => {
 const heightOf = (item: StreamItem) =>
   props.estimate ? props.estimate(item, dataOf(item)) : (item.estimate ?? 600);
 const groupHeight = (items: StreamItem[]) => items.reduce((sum, it) => sum + heightOf(it), 0);
+// ssr.window：掛載前展開的群組只逐項輸出 plan.ids，其餘連續項目合成估高佔位；掛載後全部逐項。
+const windowed = shallowRef(Boolean(props.ssr?.window));
+type GroupEntry = { kind: 'item'; item: StreamItem } | { kind: 'gap'; key: string; height: number };
+const entriesOf = (list: StreamItem[]): GroupEntry[] => {
+  if (!windowed.value) return list.map((item) => ({ kind: 'item', item }));
+  const out: GroupEntry[] = [];
+  let run: StreamItem[] = [];
+  const flush = () => {
+    if (run.length) out.push({ kind: 'gap', key: `gap-${run[0].id}`, height: groupHeight(run) });
+    run = [];
+  };
+  for (const item of list) {
+    if (plan.ids.has(item.id)) {
+      flush();
+      out.push({ kind: 'item', item });
+    } else run.push(item);
+  }
+  flush();
+  return out;
+};
 // 重試成功後，仍在視窗附近的項目接著換入內容
 const retry = (item: StreamItem) => loader.retry(segmentKeyOf(item)).then(process);
 
@@ -372,6 +392,10 @@ function onClick(event: MouseEvent) {
 }
 
 onMounted(async () => {
+  if (windowed.value) {
+    windowed.value = false;
+    await nextTick();
+  }
   if (typeof IntersectionObserver !== 'undefined') {
     const rootMargin = `${props.prefetch} 0px`;
     nearObs = new IntersectionObserver(
@@ -446,9 +470,17 @@ defineExpose({ scrollTo, reveal, reload, active: active.active });
           >{{ group.name }}</h2
         ></slot
       ><template v-if="open.has(group.key)"
+        ><template v-for="entry in entriesOf(group.items)" :key="entry.kind === 'gap' ? entry.key : entry.item.id"
+        ><div
+          v-if="entry.kind === 'gap'"
+          data-stream-gap
+          aria-hidden="true"
+          :style="{ height: `${entry.height}px` }"
+        ></div
         ><component
           :is="itemTag"
-          v-for="item in group.items"
+          v-else
+          v-for="item in [entry.item]"
           :key="item.id"
           v-memo="[item, dataOf(item), item.id === active.active.value, stateOf(item)]"
           :id="item.id"
@@ -480,6 +512,7 @@ defineExpose({ scrollTo, reveal, reload, active: active.active });
               ></p
             ></slot
           ></component
+        ></template
         ></template
       ><div
         v-else

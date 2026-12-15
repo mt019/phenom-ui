@@ -66,6 +66,17 @@ test('ReadingStream 伺服器端：初始項目與前後項目輸出完整內容
   assert.equal(again, html, '同樣的 props 輸出同一份 HTML（水合一致）');
 });
 
+test('ReadingStream 伺服器端：ssr.window 時展開的群組只逐項輸出範圍內項目，其餘連續項目合成估高佔位', async () => {
+  const ReadingStream = await load('ReadingStream.vue');
+  const html = await render(ReadingStream, { ...base, initialId: 'g3', ssr: { before: 0, after: 0, window: true } }, slots);
+  assert.match(html, /恩赦之全文/, '範圍內項目完整內容');
+  assert.doesNotMatch(html, /id="g1"|id="g2"/, '範圍外項目不逐項輸出');
+  assert.doesNotMatch(html, /Gesetz|Gewalt/, '範圍外項目的骨架也不輸出');
+  assert.match(html, /data-stream-gap[^>]*style="height:1200px;?"/, '連續兩項合成一個佔位，高度為估高加總');
+  const again = await render(ReadingStream, { ...base, initialId: 'g3', ssr: { before: 0, after: 0, window: true } }, slots);
+  assert.equal(again, html, '水合一致');
+});
+
 test('ReadingStream 伺服器端：ssr.groups 為 all 時展開全部群組；estimate 決定佔位高度', async () => {
   const ReadingStream = await load('ReadingStream.vue');
   const all = await render(ReadingStream, { ...base, ssr: { before: 0, after: 0, groups: 'all' } }, slots);

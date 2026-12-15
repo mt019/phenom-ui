@@ -25,6 +25,12 @@ export interface StreamSsrOptions {
   ids?: string[];
   /** 'around'：只展開 ids 所在群組；'all'：全部；或以群組名指定 */
   groups?: 'around' | 'all' | string[];
+  /**
+   * true：伺服器端與水合第一次渲染，展開的群組裡只逐項輸出 ids（前後 before／after 項與另指定者），
+   * 其餘連續項目各合成一個估高佔位，掛載後才逐項展開。群組大時控制每頁 HTML 體積
+   * （2026-12-15 詞條站一個字母兩百多詞，整組逐項輸出使 977 頁合計 152 MB）。預設 false。
+   */
+  window?: boolean;
 }
 
 export interface StreamGroup {
