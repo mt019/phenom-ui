@@ -142,8 +142,8 @@ const panels = computed(() =>
         ><VNodeOutlet :content="aside" /></div></aside
     ><aside v-if="sidenotes && !aside" class="hidden lg:block"
       ><div
-        class="sticky top-16 z-[1] max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-10"
-        ><div class="mb-3 border-b border-line-soft bg-paper pb-2"
+        class="sticky top-12 z-[1] max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain pb-10"
+        ><div class="sticky top-0 mb-3 border-b border-line-soft bg-paper pb-2 pt-4"
           ><SegmentedControl
             :model-value="sideMode"
             :options="sideOptions"
