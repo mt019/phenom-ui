@@ -98,6 +98,8 @@ const panels = computed(() =>
           side: 'left',
           label: props.mobileNavLabel ?? '目次',
           head: props.nav ? props.navBrand : null,
+          /* 閱讀型頁面的抽屜照桌面左欄：站內導覽收成「站名・本站」一行，目錄佔滿抽屜（站主 12-15：抽屜裡目錄只剩很小空間）。 */
+          headLabel: props.nav && props.readingNav ? props.brandLabel : null,
           content: props.nav ?? props.navBrand,
         }
       : null,
@@ -136,7 +138,7 @@ const panels = computed(() =>
           ><div class="mt-2"><VNodeOutlet :content="navBrand" /></div></details
         ><div v-else-if="navBrand" class="shrink-0"><VNodeOutlet :content="navBrand" /></div
         ><div
-          class="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]"
+          class="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain"
           ><VNodeOutlet :content="nav" /></div></div></aside
     ><article :class="['min-w-0', scaleContent ? 'reader-scale' : '']"
       ><header class="mb-8"

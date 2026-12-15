@@ -143,7 +143,15 @@ function click(e: MouseEvent) {
               aria-label="關閉"
               class="phenom-focusable -mr-2 ml-auto inline-flex h-9 w-9 items-center justify-center text-ink-muted hover:text-accent"
               ><X :size="18" aria-hidden="true" /></button></div
-          ><div v-if="shown.head" class="shrink-0 px-4 pt-4"><VNodeOutlet :content="shown.head" /></div
+          ><details
+            v-if="shown.head && shown.headLabel"
+            class="group mx-4 mt-3 shrink-0 border-b border-line-soft pb-2 text-token-xs"
+            ><summary
+              class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink-muted transition-colors duration-fast hover:text-accent [&::-webkit-details-marker]:hidden"
+              ><span class="min-w-0 flex-1 truncate">{{ shown.headLabel }}</span
+              ><span class="shrink-0 text-ink-faint group-open:text-accent">本站</span></summary
+            ><div class="max-h-[50vh] overflow-y-auto overscroll-contain pb-2"><VNodeOutlet :content="shown.head" /></div></details
+          ><div v-else-if="shown.head" class="shrink-0 px-4 pt-4"><VNodeOutlet :content="shown.head" /></div
           ><div
             ref="panel"
             class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
