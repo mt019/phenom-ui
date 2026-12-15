@@ -31,7 +31,7 @@ function close() {
   active.value = null;
 }
 // 頁緣註（sidenotes）：1024px 以上把每條註排在正文欄右側，對齊註號所在那一行；相鄰太近者往下推，
-// 不重疊。註文超過 LONG 字只顯示前三行，滑過才彈浮卡看全文；短註滑過正文註號時只標亮頁緣那條。
+// 不重疊。註號自成一欄、續行對齊文字開頭（懸掛縮排）。註文超過 LONG 字只顯示前三行，滑過才彈浮卡看全文；短註滑過正文註號時只標亮頁緣那條。
 // 版面要讓出右欄：ArticleLayout 傳 sidenotes。窄螢幕不顯示，仍用浮卡與文末註釋。
 const LONG = 120;
 const rail = ref<HTMLElement>(),
@@ -256,21 +256,27 @@ onBeforeUnmount(() => {
         top: x.top + 'px',
         left: 'calc(100% + 3rem)',
         width: '14rem',
-        ...(x.long
-          ? {
-              display: '-webkit-box',
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }
-          : {}),
+        display: 'grid',
+        gridTemplateColumns: '1.8em minmax(0, 1fr)',
       }"
       :class="[
         'border-l-2 pl-2 text-token-xs leading-relaxed transition-colors duration-fast',
         sideActive === x.n ? 'border-accent text-ink' : 'border-transparent text-ink-muted',
       ]"
-      ><span class="mr-1 font-accent tabular-nums text-ink-faint">{{ x.n }}</span
-      >{{ x.note.text }}</div
+      ><span class="font-accent tabular-nums text-ink-faint">{{ x.n }}</span
+      ><span
+        :style="
+          x.long
+            ? {
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }
+            : {}
+        "
+        >{{ x.note.text }}</span
+      ></div
     ></div
   ><div
     ref="container"
