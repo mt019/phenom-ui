@@ -1,6 +1,6 @@
 {
   "name": "@phenomcanvas/ui-vue",
-  "version": "0.7.24",
+  "version": "0.7.25",
   "type": "module",
   "description": "Vue components and composables using the existing Phenom design sources",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "./tokens.css": "./core/styles/tokens.css",
     "./tailwind-preset": "./core/tailwind-preset.js",
     "./palettes": "./core/styles/palettes.js",
+    "./oklch": "./core/styles/oklch.js",
     "./fonts/*": "./core/fonts/*",
     "./scripts/*": "./core/scripts/*",
     "./validators/*": "./core/scripts/*",
@@ -34,7 +35,8 @@
     "katex": "^0.17.0",
     "lucide-vue-next": "^0.468.0",
     "vue": "^3.5.44",
-    "vue-router": "^5.4.0"
+    "vue-router": "^5.4.0",
+    "fontkit": "^2.0.4"
   },
   "scripts": {
     "prepack": "npm run typecheck",
@@ -54,5 +56,10 @@
   },
   "dependencies": {
     "reka-ui": "~2.12"
+  },
+  "peerDependenciesMeta": {
+    "fontkit": {
+      "optional": true
+    }
   }
 }

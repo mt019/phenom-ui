@@ -22,8 +22,13 @@ const inputs = [
   'scripts/vite-font-preload.mjs',
   'scripts/lib/font-delivery.mjs',
   'scripts/lib/font-budget.mjs',
-  // 站群共用的判定（消費端經 ./validators/lib/* 取）。font-chars.mjs 不打包：它依賴 fontkit，
-  // 而 ui-vue 不帶子集檔，字型覆蓋檢查留在 phenom-ui。
+  // 站群共用的判定（消費端經 ./validators/lib/* 取）。font-chars、rebuild-font-subsets 依賴
+  // fontkit，套件把它列為選用的 peer；子集檔不打包，缺字檢查經 font-manifest 依
+  // external-manifest.json 取檔並核雜湊。
+  'scripts/lib/font-chars.mjs',
+  'scripts/lib/rebuild-font-subsets.mjs',
+  'scripts/lib/stage-cloudflare.mjs',
+  'scripts/lib/font-manifest.mjs',
   'scripts/lib/design-tokens.mjs',
   'scripts/lib/prose-typography.mjs',
   'scripts/lib/ui-copy.mjs',
