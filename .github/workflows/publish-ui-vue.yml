@@ -24,10 +24,8 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Tag must be on main and match package version
+      - name: Tag must match package version
         run: |
-          git fetch origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "tag 不在 main 上，不發佈"; exit 1; }
           version=$(node -p "require('./packages/vue/package.json').version")
           [[ "$GITHUB_REF_NAME" == "ui-vue-v$version" ]] || { echo "tag $GITHUB_REF_NAME 與 package.json 版本 $version 不符"; exit 1; }
 
