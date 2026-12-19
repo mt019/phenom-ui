@@ -10,3 +10,4 @@ export function snippetHtml(
     ellipsis?: string;
   },
 ): string;
+export function markHtml(text: unknown, terms?: string[]): string;

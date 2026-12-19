@@ -73,6 +73,9 @@ plugins: [react(), externalFonts({ emit: true })] // 供應端：另把字型寫
 - 顯示／裝飾字體必須原生覆蓋頁面可見語言的字形。德文至少包含
   `ÄÖÜäöüß`；不接受瀏覽器只用 fallback 補變音符號。`npm test` 會直接檢查
   Erikas regular 與 bold 的 WOFF2 字形表，subset 漏字即失敗。
+- 字型切成多片 unicode-range（`scripts/build-font-slices.mjs`），頁面只抓用到的字所在的片。
+  `scripts/validate-font-budget.mjs` 以參考頁（`tests/fixtures/font-pages/`）驗每頁字型位元組與
+  補字面（Chiron）上限；各站可用 `scripts/lib/font-budget.mjs` 的 `checkDistBudget` 掃自己的 dist。
 - 文章與其他內頁的 eyebrow 是返回上層索引的導航，必須傳入
   `eyebrowBack={{ href, label }}`。只有索引頁／首頁可使用沒有目的地的純標籤。
 - 共用 `Eyebrow` 統一處理真實連結、詞距、油墨字重與 `font-synthesis`；各站不要另寫一套

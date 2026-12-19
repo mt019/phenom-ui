@@ -145,10 +145,69 @@
 | 檢索框 | 每一頁（含首頁）都在吸頂頂列；打字時下拉分組列出名稱相符的講者、篇、條目，每組最多 5 筆，末列「在全部文稿中檢索」為 Enter 預設；Enter 由元件自行處理，輸入法選字中的 Enter（`isComposing`、keyCode 229）跳過；有送出鈕 | 首頁關掉頂列檢索框、只在頁內放一個無按鈕的框；打字時只篩題名 |
 | 檢索框只出現一次（2026-12-07） | 全站檢索結果頁只用頂列那一個框作為本頁輸入，頁內不另放第二個框；篩選與模式放在頂列下方一條細列；手機在結果頁預設展開頂列框。欄目頁（如函電）的範圍檢索框與頂列框各自獨立、不同步，頁內框標明範圍（「在函電中查」） | 朱家驊研究室與人文來風的檢索頁同時有頂列框與頁內框，且兩框內容同步（「視覺上非常奇怪的冗餘」） |
 | 檢索頁與欄目頁的說明文字（2026-12-07） | 首屏第一眼是檢索框或內容本身；範圍、檢索模式、未校稿提醒、資料來源這類注意事項收進檢索框或標題旁的資訊圖示（ⓘ），點開才顯示，可鍵盤操作；標題下至多一行副題 | 朱家驊研究室全文檢索頁在標題下放四段說明，首屏看不到檢索框（「廢話太多」「整個站群禁止出現」） |
-| 浮層元件（ui-vue 0.5.10） | 抽屜、對話框（`MobileRail`、`PdfViewer`）、彈出面板（`AppearanceMenu`）、下拉（`Dropdown`）以 Reka UI 為底，焦點圈限、Esc、回焦、捲動鎖定不自寫；外觀仍由 tokens 與 Tailwind 類名決定。開合只動 opacity 與 transform（140 至 280ms，進場 ease-out，出場加速），用 `phenom-motion-*` 類名，`prefers-reduced-motion` 下關閉；焦點環用 `phenom-focusable`（focus-visible，`--c-accent` 2px 外框），不加陰影與光暈。新增浮層元件先用 Reka 的 Dialog、Popover、Combobox，不再手寫 keydown 與 `document.body.style.overflow` | 各元件自寫焦點圈限與捲動鎖定（嵌套時還原值錯、遺漏 select 與 textarea） |
+| 浮層元件（ui-vue 0.5.10） | 抽屜、對話框（`MobileRail`、`PdfViewer`）、彈出面板（`AppearanceMenu`）、下拉（`Dropdown`）以 Reka UI 為底，焦點圈限、Esc、回焦、捲動鎖定不自寫；外觀仍由 tokens 與 Tailwind 類名決定。開合只動 opacity 與 transform（140 至 280ms，進場 ease-out，出場加速），用 `phenom-motion-*` 類名，`prefers-reduced-motion` 下關閉；焦點環用 `phenom-focusable`（focus-visible，`--c-accent` 2px 外框），不加陰影與光暈。新增浮層元件先用 Reka 的 Dialog、Popover、Combobox、ToggleGroup，不再手寫 keydown 與 `document.body.style.overflow`。工具列選單鈕用 `MenuButton`（Popover），互斥的分段切換用 `SegmentedControl`（ToggleGroup），下拉用 `Dropdown`；站端不自掛 document 的 pointerdown 與 keydown 判 Esc，也不手寫 `role="menu"`、`listbox`、`radiogroup`（0.5.13） | 各元件自寫焦點圈限與捲動鎖定（嵌套時還原值錯、遺漏 select 與 textarea） |
 | 圖例與切換 | 每項為線樣本（該種線實際的線型與箭頭）加名稱加數字，關閉時降為 ink-faint；類別先靠線型區分，彩色只留站識別色一種 | 淡紫、淡綠底色塊加深色左條（「色票太醜」） |
 | 關係圖 | 動手前先上網讀典範並留筆記；人數上百時不用力導向散點圖，依資料有無天然順序選弧線圖、鄰接矩陣、以一人為中心的同心圖 | 三版力導向（「全網學習了沒有」） |
 
 mock 與實作都要真的捲動視窗（`window.scrollTo`）截圖，證明頂列吸頂；只截頁首的圖不算。2026-11-17 的 mock 頂列包在與它同高的容器裡，`sticky` 無處可吸，頁首截圖看不出來。
 
 站主 12-07 定移進共用層。ui-vue 0.5.5 起：`HeaderSearch`（頂列全站檢索與下拉分組預覽，窄螢幕收成放大鏡圖示）、`SearchBox`（頁內檢索框，組字中不送、Enter 送出、送出鈕、ⓘ 說明）、`LayeredSearchResults`（分層結果），檢索邏輯在 `@phenomcanvas/ui-vue/search`。朱家驊研究室先換用；人文來風的站內版與 `SiteHeader` 手機頂列的目錄面板尚未改接，各站逐站換用。
+
+## 外觀選單、正文對齊、右欄（ui-vue 0.7.4）
+
+| 事項 | 規定 | 被退回的做法 |
+|---|---|---|
+| 紙紋 | 外觀選單不列紙紋，`body::before`、`.reading-grain::before`、`.paper-texture::before` 的全視窗 fixed 雜訊層都不畫。`TEXTURES`（空陣列）、`getSiteTextureId`（一律回 `'none'`）、`setSiteTexture`、`applySiteTexture`、`getTexture` 與類名 `reading-grain`、`paper-texture` 留作無作用的相容層，localStorage 裡舊的 `canvaslab:texture` 讀到即忽略 | 長頁捲動時整頁雜訊逐幀重繪；選單裡八款紙紋 |
+| 色票 | `AppearanceMenu` 的色票用 Reka UI `RadioGroup`（方向鍵切換，`aria-checked` 由 Reka 提供）；外觀為 surface 淡底圓加 accent 小點，無外框，選取態只有 inset 細環 | 一排 `button` 加 `aria-pressed`，沒有方向鍵 |
+| 正文對齊 | 左右對齊一律寫 `.phenom-justify`（`styles-base.css`），站上不准直接寫 Tailwind 的 `text-justify`。視窗寬不到 40rem、`aside` 內、`.phenom-narrow` 內靠左；`overflow-wrap: anywhere` 讓放不下的長串（典藏號、網址）在任意字元斷開。不設 `text-justify: inter-character`，它會把夾在中文裡的英文單字逐字母撐開。包裹層確定沒有 `position:fixed` 子孫、寬度也不是 shrink-to-fit 時，可加 `.phenom-justify-scope`，容器寬不到 26rem 時其內的 `.phenom-justify` 改靠左；預設不用 container query，因為 `container-type` 附帶 layout containment | 各站各寫 `text-justify`，手機一行二十字也左右對齊，字距撐開 |
+| 字距量測 | `packages/vue-demo/tests/justify-gaps.mjs` 對頁面上每個 justify 區塊逐行算「對齊後行寬 ÷ 靠左時同一行行寬」，列出超過門檻（預設 1.1、1.25、1.5）的行數與最壞幾行，改前改後各跑一次比較 | 憑眼睛判斷字距 |
+| 右欄 | `ArticleLayout` 與 `RailLayout` 的欄在內容高於視窗時於欄內捲動：`sticky`、`max-height`（`100vh` 扣頂列）、`overflow-y-auto`、`overscroll-contain`，底部留 `pb-10`。不用 ScrollArea：欄內沒有需要自繪的捲軸，原生捲軸可由鍵盤與輔助技術直接操作 | 內容高於視窗時底部被截、捲不到 |
+| 側欄點擊捲動 | 一律走 `anchorScroll` 的 `scrollToY`、`scrollToAnchor`（0.7.4 起由主入口匯出），不呼叫 `scrollIntoView({ behavior: 'smooth' })` | 原生平滑捲動定速，長頁要好幾秒 |
+
+## 閱讀頁與工具頁的字型（ui-vue 0.7.9）
+
+2026-12-14 站主：「書目、檔案資料這種工具頁或許應該不用我的特色字體」。匯文明朝與 Erikas 留給閱讀頁，工具頁改用系統字。
+
+| 頁型 | 範圍 | 字型 | 規定 |
+|---|---|---|---|
+| 閱讀頁 | 正文、函電、言論集 | `--font-body`（匯文明朝） | 不變 |
+| 工具頁 | 書目、檔案目錄、檢索結果清單 | `--font-ui`（蘋方，Tailwind 類名 `font-ui`） | 容器設 `font-ui`；含中文的整句一律不套等寬 |
+| 工具頁的編號 | 冊號、舊檔號、年份、頁碼 | `--font-ui-mono`（Tailwind 類名 `font-ui-mono`） | 只套在純數字或編號的 `span`；編號中夾中文時由蘋方接手 |
+
+`--font-mono` 的後備字型是匯文明朝，保留給圍籬程式碼，工具頁的編號不用它。
+
+選蘋方的實測理由有二：全形標點收得緊，書目字串不在標點處斷開；小字號淡色時筆畫比系統明體清楚。
+
+## 引用區（ui-vue 0.7.10）
+
+書目條目與檔案冊頁在資料之後放 `CiteBlock`：一段可選取的引註文字、一顆複製鈕、一個匯出選單。
+
+| 項目 | 規定 |
+|---|---|
+| props | `formats`：`{ key, label, text }[]`，第一項預設顯示，多於一種時以 `SegmentedControl` 切換；`downloads`：`{ label, filename, mime, text }[]`，列在 `MenuButton` 的「匯出」面板，點選後以 Blob 與 `a[download]` 下載，空陣列則不畫匯出鈕；`title`：預設「引用」，傳空字串時不畫標題與上框線，供放進已有「引用」標題的折疊面板 |
+| 複製 | `navigator.clipboard.writeText`；成功後按鈕字改「已複製」約 1.5 秒，失敗改「無法複製」，狀態同時寫入 `aria-live` 區 |
+| 外觀 | 上框線與引文左側細線分隔，不畫整圈外框、不鋪底色；字型 `font-ui`；匯出面板項目的 hover 底用 `accent-soft` |
+| 站端 | 引註文字與匯出檔由站端的框架無關模組產生，元件只負責顯示、複製與下載；站端不自刻複製鈕與下載選單 |
+
+## 頁緣註版面（ui-vue 0.7.15–0.7.19）
+
+`ArticleLayout` 與 `AnnotatedHtml` 同時傳 `sidenotes`：1024px 以上每條註排在正文欄右側，對齊註號所在那一行，相鄰過近者往下推；窄螢幕退回浮卡與文末註釋。
+
+| 項目 | 規定 |
+|---|---|
+| 註的排法 | 註號自成一欄、續行對齊文字開頭（懸掛縮排）；超過 120 字只顯示前三行 |
+| 滑過 | 頁緣那條與正文註號兩端同時標亮；長註在頁緣原位展開全文、墊紙色底；頁緣註開著時不彈浮卡 |
+| 右欄切換 | 「頁緣註｜目次」用 `SegmentedControl` 的文字切換：選中 `text-ink` 加細底線、未選 `text-ink-faint`，不用膠囊框與底色（2026-12-15「醜死了這個膠囊按鈕」） |
+| 吸頂位置 | 切換列緊貼網站頂列下緣（頂列 `h-12`，吸頂 `top-12`），不沿用其他欄的 `top-16`；捲過的註從切換列底線下方漸隱，不被細線切斷 |
+| 不准的修法 | 吸頂位置算錯而留縫時，回頭改位置，不拿填色、遮罩去補縫（2026-12-15「為什麼是填滿鏤空而不是提上去」「工程錯誤禁止再犯」） |
+| 機器檢查 | phenom-iias `npm run smoke` 第 6 項：捲到正文中段，頂列下緣到切換列底線之間取點，每點都須落在切換列上，否則失敗；負向測試把吸頂位置改回 `4rem`，回報「離頂列 15px」 |
+
+## 外文引註的字體與防折行（ui-vue 0.7.21）
+
+| 項目 | 規定 |
+|---|---|
+| 小型大寫 | 英美引註（Bluebook）的作者、書名、期刊名，資料層存真實大小寫並包 `<span class="sc">`；`.sc` 全域樣式 `font-variant-caps: small-caps` 並單獨允許合成（body 設 `font-synthesis: none`）。判準在資料層（phenom-iias-data `build-digitized.mjs`）：至少兩個三字母以上的全大寫字，兩字母縮寫與 UK FOIA 這類縮寫組合不動 |
+| 斜體 | 只包外文：拉丁片語、慣以斜體的術語（詞表在資料倉 `data/materials/italic-terms.json`）、「某某 v. 某某」判決名稱；`<i>`、`<em>` 允許合成斜體。中文不用斜體 |
+| 註的 HTML | 註可帶 `html`（含上述兩種標記），頁緣註與浮卡優先顯示，否則顯示 `text` |
+| 整單位換行 | `.phenom-keep`：書名、日期與頁碼、作者名這類單位整段一起換行，比一行還長才在其中斷開；標題 `text-wrap: balance`，body 已有 `text-wrap: pretty`（2026-12-15「全局底層禁止醜 wrap」） |
+| 頁碼標記 | 換頁細線不佔字距（`margin: 0`、`--c-line-soft`），連續頁合成「843–844」，頁緣數字靠右貼齊正文左緣、不換行；窄螢幕單獨一行的頁碼恢復行高 |

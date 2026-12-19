@@ -38,10 +38,12 @@ test('字型的權利與套件相對路徑有記錄在案', async () => {
   assert.doesNotMatch(styles, /url\(['"]?\/fonts\//);
   for (const font of [
     'HuiwenMincho-core-subset.woff2',
-    'HuiwenMincho-ext-subset.woff2',
-    'ChironSungHK-fallback-subset.woff2',
-    'ErikasFarbband-subset.woff2',
-    'ErikasFarbband-Bold-subset.woff2',
+    'HuiwenMincho-w01.woff2',
+    'HuiwenMincho-c01.woff2',
+    'ChironSungHK-w01.woff2',
+    'ChironSungHK-c01.woff2',
+    'ErikasFarbband-lower.woff2',
+    'ErikasFarbband-Bold-lower.woff2',
     'RadioNewsman-subset.woff2',
   ]) assert.match(styles, new RegExp(`\\.\\./fonts/${font.replace('.', '\\.')}`));
 });
@@ -62,8 +64,8 @@ test('兩個入口只差在字型的投遞方式', async () => {
 test('Erikas regular and bold natively cover German diacritics', () => {
   const required = [...'ÄÖÜäöüß'];
   for (const file of [
-    '../fonts/ErikasFarbband-subset.woff2',
-    '../fonts/ErikasFarbband-Bold-subset.woff2',
+    '../fonts/ErikasFarbband-rest.woff2',
+    '../fonts/ErikasFarbband-Bold-rest.woff2',
   ]) {
     const font = openSync(new URL(file, import.meta.url));
     for (const glyph of required) {

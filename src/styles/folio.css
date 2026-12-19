@@ -1,0 +1,64 @@
+/* 原書頁碼的頁緣標記（全站共用；Prose 載入）。
+ *
+ * 正文 HTML 在原書換頁處放 <span class="pg" data-page="131"></span>：
+ *   - 1024px 以上：該處留一條細的定位線，頁碼數字排在那一行左側的頁緣外，靠右對齊正文左緣、不換行
+ *     （連續頁合成「843–844」時寬度隨字數；絕對定位、top 不設，
+ *     垂直位置就是定位線所在那一行）。
+ *   - 1024px 以下沒有頁緣：收回行內小字〔131〕。
+ * 只有頁碼這種幾個字的固定標記放頁緣；註文長短不一，仍用註號浮卡（AnnotatedHtml）。
+ * 2026-12-14 由 phenom-iias 閱讀頁收進共用層；朱家驊站的 PageMark.vue 是同一件事的私有版本，待收編。
+ */
+.prose-body :is(p, li, blockquote, h2, h3, h4):has(.pg) {
+  position: relative;
+}
+.prose-body .pg {
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  margin: 0;
+  border-left: 1px solid var(--c-line-soft);
+  vertical-align: -0.15em;
+  text-indent: 0;
+  font-size: 0;
+}
+.prose-body .pg::after {
+  content: attr(data-page);
+  position: absolute;
+  right: calc(100% + 0.75rem);
+  white-space: nowrap;
+  text-align: right;
+  color: var(--c-ink-faint);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+}
+.prose-body .pg-line {
+  height: 0;
+  margin: 0;
+}
+@media (max-width: 1023px) {
+  /* 頁碼單獨一行（段落或標題之前）：桌機排在頁緣、此行高 0；窄螢幕數字回到行內，此行要恢復高度，否則壓到下一行 */
+  .prose-body .pg-line {
+    height: auto;
+    margin: 0 0 0.2em;
+    line-height: 1.4;
+    text-indent: 0;
+  }
+  .prose-body .pg {
+    width: auto;
+    height: auto;
+    border-left: 0;
+    vertical-align: baseline;
+  }
+  .prose-body .pg::after {
+    position: static;
+    width: auto;
+    padding: 0 0.15em;
+    content: '〔' attr(data-page) '〕';
+  }
+}
+
+/* 頁緣註（AnnotatedHtml sidenotes）：滑過頁緣那條註時，正文裡對應的註號標亮 */
+.prose-body [data-note].is-side-active {
+  color: var(--c-accent);
+}

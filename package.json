@@ -36,7 +36,7 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "validate": "node scripts/validate-package.mjs && node scripts/validate-font-subsets.mjs && node scripts/check-missing-glyphs.mjs && node scripts/validate-external-fonts.mjs && node scripts/validate-design-tokens.mjs && node scripts/validate-color-system.mjs && node scripts/validate-floating-surfaces.mjs && node scripts/validate-back-link-zone.mjs && npm test",
+    "validate": "node scripts/validate-package.mjs && node scripts/validate-font-subsets.mjs && node scripts/validate-font-budget.mjs --selftest && node scripts/check-missing-glyphs.mjs && node scripts/validate-external-fonts.mjs && node scripts/validate-design-tokens.mjs && node scripts/validate-color-system.mjs && node scripts/validate-floating-surfaces.mjs && node scripts/validate-back-link-zone.mjs && npm test",
     "prepack": "npm run validate"
   },
   "peerDependencies": {

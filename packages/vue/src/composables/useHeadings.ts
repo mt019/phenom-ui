@@ -12,6 +12,8 @@ export function useHeadings(
   root: Ref<HTMLElement | undefined>,
   refreshKey?: MaybeRefOrGetter<unknown>,
   levels: MaybeRefOrGetter<number[]> = [2, 3],
+  // false 時不掃正文標題、不建觀察器（連續閱讀流每載入一項就會觸發重讀，目次改由呼叫端給）
+  enabled: MaybeRefOrGetter<boolean> = true,
 ) {
   const items = ref<any[]>([]),
     active = ref<string | null>(null);
@@ -19,6 +21,11 @@ export function useHeadings(
     spy: IntersectionObserver | undefined,
     frame = 0;
   function read() {
+    if (!toValue(enabled)) {
+      items.value = [];
+      spy?.disconnect();
+      return;
+    }
     const headings = Array.from(
       root.value?.querySelectorAll<HTMLElement>(
         toValue(levels)
@@ -47,7 +54,7 @@ export function useHeadings(
   function observe() {
     mutation?.disconnect();
     read();
-    if (root.value) {
+    if (root.value && toValue(enabled)) {
       mutation = new MutationObserver(() => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(read);

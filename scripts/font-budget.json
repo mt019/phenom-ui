@@ -1,0 +1,15 @@
+{
+  "_說明": "validate-font-budget.mjs 的上限。2026-12-14 切片後的實測值加約 10% 餘裕（cc 首頁 2.54 MB、案件頁 2.14 MB、行憲前列表 3.14 MB；補字面首頁 10.6 KB）。超過上限先回 build-font-slices.mjs 的 PLAN 調切法；確認增長是有意的再改這裡。",
+  "pages": {
+    "cc-home": { "maxBytes": 2800000, "maxFallbackBytes": 33000, "maxFiles": 24 },
+    "cc-case-shi499": { "maxBytes": 2400000, "maxFallbackBytes": 33000, "maxFiles": 16 },
+    "cc-pre1947-list": { "maxBytes": 3500000, "maxFallbackBytes": 60000, "maxFiles": 26 }
+  },
+  "maxCore": 1200000,
+  "maxHuiwenSlice": 300000,
+  "maxFallbackFile": 300000,
+  "eyebrows": [
+    { "text": "Constitutional Court Archive", "weight": 700, "maxBytes": 80000 },
+    { "text": "Constitutional Court Archive", "weight": 400, "maxBytes": 60000 }
+  ]
+}

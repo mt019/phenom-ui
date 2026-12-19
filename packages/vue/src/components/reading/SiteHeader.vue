@@ -98,7 +98,7 @@ function alignSearch(r: DOMRect | null) {
   const pr = parent.getBoundingClientRect();
   const pad = parseFloat(getComputedStyle(parent).paddingLeft) || 0;
   const offset = Math.round(r.left - (pr.left + pad));
-  const next = offset > 0 ? { marginLeft: `${offset}px`, width: 'fit-content' } : {};
+  const next: Record<string, string> = offset > 0 ? { marginLeft: `${offset}px`, width: 'fit-content' } : {};
   if (next.marginLeft !== searchStyle.value.marginLeft) searchStyle.value = next;
 }
 function measure() {

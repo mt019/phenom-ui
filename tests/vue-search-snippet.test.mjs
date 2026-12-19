@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { escapeHtml, snippetHtml } from '../packages/vue/src/search/snippet.js';
+import { escapeHtml, markHtml, snippetHtml } from '../packages/vue/src/search/snippet.js';
 
 test('escapeHtml 跳脫 & < > 與雙引號', () => {
   assert.equal(escapeHtml('<a & "b">'), '&lt;a &amp; &quot;b&quot;&gt;');
@@ -60,4 +60,27 @@ test('search 入口匯出視窗式摘要，與 snippet 子路徑同一份，且�
   for (const name of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
     assert.doesNotMatch(readFileSync(new URL(name, dir), 'utf8'), /from\s+['"](vue|reka-ui|lucide|\.\.\/components)/, `${name} 不得 import vue 系`);
   }
+});
+
+test('markHtml 整段保留，只在命中處包 <mark>，其餘跳脫', () => {
+  assert.equal(markHtml('甲 & 乙 <汪兆銘> 教育', ['汪兆銘']), '甲 &amp; 乙 &lt;<mark>汪兆銘</mark>&gt; 教育');
+});
+
+test('markHtml 多詞各自標記、長詞優先不重疊', () => {
+  assert.equal(markHtml('憲法法庭與憲法', ['憲法', '憲法法庭']), '<mark>憲法法庭</mark>與<mark>憲法</mark>');
+});
+
+test('markHtml 無命中、空詞或空值只做跳脫', () => {
+  assert.equal(markHtml('a<b', ['x']), 'a&lt;b');
+  assert.equal(markHtml('a<b', ['']), 'a&lt;b');
+  assert.equal(markHtml(null, ['x']), '');
+  assert.equal(markHtml('abc'), 'abc');
+});
+
+test('markHtml 的詞可含 & < >，比對在跳脫之前', () => {
+  assert.equal(markHtml('A&B', ['&']), 'A<mark>&amp;</mark>B');
+});
+
+test('markHtml 區分大小寫，與 snippetHtml 的判定一致', () => {
+  assert.equal(markHtml('Tax tax', ['tax']), 'Tax <mark>tax</mark>');
 });

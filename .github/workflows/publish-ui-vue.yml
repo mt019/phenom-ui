@@ -1,0 +1,47 @@
+# 推 tag ui-vue-vX.Y.Z 時把 @phenomcanvas/ui-vue 發佈到 npm。
+# 用 npm 受信任發佈（OIDC），不存長期 token；首次發佈由站主本機帶 2FA 完成後，
+# 在 npmjs.com 套件設定綁定本倉與本檔名。
+name: Publish ui-vue
+
+on:
+  push:
+    tags:
+      - 'ui-vue-v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag must be on main and match package version
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "tag 不在 main 上，不發佈"; exit 1; }
+          version=$(node -p "require('./packages/vue/package.json').version")
+          [[ "$GITHUB_REF_NAME" == "ui-vue-v$version" ]] || { echo "tag $GITHUB_REF_NAME 與 package.json 版本 $version 不符"; exit 1; }
+
+      - name: Root tests
+        run: |
+          npm ci
+          node --test tests/*.test.mjs
+
+      - name: Install and typecheck package
+        working-directory: packages/vue
+        run: |
+          npm ci
+          npm run typecheck
+
+      - name: Publish
+        working-directory: packages/vue
+        run: npm publish --provenance --access public

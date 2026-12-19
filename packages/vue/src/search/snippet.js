@@ -46,6 +46,15 @@ function markPlain(text, terms) {
 }
 
 /*
+ * 整段原文跳脫後，只在命中詞外面包 <mark>，不截視窗、不補省略號。書目、冊目這類
+ * 一列一列的清單檢索時，整列文字都要留著、只標出命中處用這支；回傳值可以直接綁 v-html。
+ * 詞的判定同 snippetHtml：長詞優先、不重疊、不二次標記；沒有命中就只做跳脫。
+ */
+export function markHtml(text, terms = []) {
+  return markPlain(String(text ?? ''), terms);
+}
+
+/*
  * 從 `text` 取一個視窗，跳脫後插標記，回傳可以直接塞進 HTML 的字串。
  *
  * 視窗怎麼定，兩種給法擇一：

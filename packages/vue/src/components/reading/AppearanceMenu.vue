@@ -1,32 +1,28 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
+import {
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+  RadioGroupItem,
+  RadioGroupRoot,
+} from 'reka-ui';
 import { Palette } from 'lucide-vue-next';
 import FontSizeControl from '../FontSizeControl.vue';
-import {
-  PALETTES,
-  TEXTURES,
-  getSitePaletteId,
-  setSitePalette,
-  getSiteTextureId,
-  setSiteTexture,
-} from '../../../core/styles/palettes.js';
+import { PALETTES, getSitePaletteId, setSitePalette } from '../../../core/styles/palettes.js';
 defineProps<{ lang?: string; scale?: number; onScaleChange?: (v: number) => void; compact?: boolean }>();
 // 定位、碰撞翻轉、Esc、外點關閉與回焦由 Reka UI Popover 處理。
+// 色票用 Reka UI RadioGroup：方向鍵切換、roving tabindex 與 aria-checked 由它提供。
+// 紙紋欄 0.7.4 起拿掉。
 const open = ref(false),
-  palette = ref(''),
-  texture = ref('');
+  palette = ref('');
 onMounted(() => {
   palette.value = getSitePaletteId();
-  texture.value = getSiteTextureId();
 });
 function color(id: string) {
   setSitePalette(id);
   palette.value = id;
-}
-function paper(id: string) {
-  setSiteTexture(id);
-  texture.value = id;
 }
 </script>
 <template>
@@ -61,44 +57,28 @@ function paper(id: string) {
         ><p class="mb-2 font-accent text-token-xs uppercase tracking-[0.12em] text-ink-faint">{{
           lang === 'en' ? 'Colour' : '色票'
         }}</p
-        ><div class="mb-4 flex flex-wrap gap-1.5"
-          ><button
+        ><RadioGroupRoot
+          :model-value="palette"
+          :aria-label="lang === 'en' ? 'Colour' : '色票'"
+          orientation="horizontal"
+          class="flex flex-wrap gap-1.5"
+          @update:model-value="(v) => color(String(v))"
+          ><RadioGroupItem
             v-for="p in PALETTES"
             :key="p.id"
-            type="button"
-            @click="color(p.id)"
+            :value="p.id"
             :title="p.name"
             :aria-label="p.name"
-            :aria-pressed="palette === p.id"
-            class="phenom-focusable flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-fast hover:scale-110"
-            :style="{
-              backgroundColor: p.vars.surface,
-              boxShadow: palette === p.id ? 'inset 0 0 0 1.5px var(--c-ink)' : 'none',
-            }"
-            ><span class="block h-[9px] w-[9px] rounded-full" :style="{ backgroundColor: p.vars.accent }" /></button></div
-        ><p class="mb-2 font-accent text-token-xs uppercase tracking-[0.12em] text-ink-faint">{{
-          lang === 'en' ? 'Paper' : '紙紋'
-        }}</p
-        ><div class="flex flex-wrap gap-1.5"
-          ><button
-            v-for="t in TEXTURES"
-            :key="t.id"
-            type="button"
-            @click="paper(t.id)"
-            :title="t.story"
-            :aria-pressed="texture === t.id"
-            class="phenom-focusable rounded-token-sm border px-2 py-1 text-token-xs transition-colors duration-fast"
-            :style="{
-              borderColor: texture === t.id ? 'var(--c-ink)' : 'var(--c-line-soft)',
-              color: texture === t.id ? 'var(--c-ink)' : 'var(--c-ink-faint)',
-            }"
-            >{{ t.name }}</button
-          ></div
+            class="phenom-swatch phenom-focusable flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-fast hover:scale-110"
+            :style="{ backgroundColor: p.vars.surface }"
+            ><span class="block h-[9px] w-[9px] rounded-full" :style="{ backgroundColor: p.vars.accent }" /></RadioGroupItem
+        ></RadioGroupRoot
       ></PopoverContent
     ></PopoverPortal
   ></PopoverRoot>
 </template>
 
 <style>
-.phenom-appearance-trigger.is-compact { height:44px; width:44px; min-width:44px; padding:0; justify-content:center; border-color:transparent; }
+.phenom-swatch[data-state='checked'] { box-shadow: inset 0 0 0 1.5px var(--c-ink); }
+.phenom-appearance-button.is-compact { height:44px; width:44px; min-width:44px; padding:0; justify-content:center; border-color:transparent; }
 </style>

@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
-defineProps<{ item: any; active: boolean; onSelect?: (id: any) => void }>();
+const props = defineProps<{
+  item: any;
+  active: boolean;
+  onSelect?: (id: any) => void;
+  linkWithSelect?: boolean;
+}>();
+// linkWithSelect：保留 <a href>，一般左鍵點擊攔下改發 select；修飾鍵與中鍵交給瀏覽器開新分頁。
+function pick(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  props.onSelect?.(props.item.id);
+}
 // 連結版自己畫 <a>：RouterLink 判斷目前頁只比路徑不比 query，分頁與各篇全在同一路徑底下的站
 // （guzhun 的 ?tab= 與 &text=）會讓每一條都帶 aria-current。目前頁以呼叫端算好的 active 為準。
 const LEAF =
@@ -11,7 +23,7 @@ const IDLE = 'border-transparent text-ink-muted hover:border-line hover:text-acc
 <template>
   <li
     ><button
-      v-if="onSelect"
+      v-if="onSelect && !linkWithSelect"
       type="button"
       @click="onSelect(item.id)"
       :aria-current="active ? 'page' : undefined"
@@ -27,7 +39,7 @@ const IDLE = 'border-transparent text-ink-muted hover:border-line hover:text-acc
     ><RouterLink v-else v-slot="{ href, navigate }" :to="item.href" custom
       ><a
         :href="href"
-        @click="navigate"
+        @click="onSelect && linkWithSelect ? pick($event) : navigate($event)"
         :aria-current="active ? 'page' : undefined"
         :data-leaf-active="active ? '' : undefined"
         :title="item.hint || undefined"

@@ -21,8 +21,14 @@ const inputs = [
   'assets/phenom-ring.svg',
   'scripts/vite-font-preload.mjs',
   'scripts/lib/font-delivery.mjs',
-  // 站群共用的判定（消費端經 ./validators/lib/* 取）。font-chars.mjs 不打包：它依賴 fontkit，
-  // 而 ui-vue 不帶子集檔，字型覆蓋檢查留在 phenom-ui。
+  'scripts/lib/font-budget.mjs',
+  // 站群共用的判定（消費端經 ./validators/lib/* 取）。font-chars、rebuild-font-subsets 依賴
+  // fontkit，套件把它列為選用的 peer；子集檔不打包，缺字檢查經 font-manifest 依
+  // external-manifest.json 取檔並核雜湊。
+  'scripts/lib/font-chars.mjs',
+  'scripts/lib/rebuild-font-subsets.mjs',
+  'scripts/lib/stage-cloudflare.mjs',
+  'scripts/lib/font-manifest.mjs',
   'scripts/lib/design-tokens.mjs',
   'scripts/lib/prose-typography.mjs',
   'scripts/lib/ui-copy.mjs',
@@ -98,7 +104,7 @@ const legacyRef = 'v0.1.31',
   }).trim();
 // 字型不打包：相容主題六個 woff2 共 12.7 MB，與 src/fonts-external.css 指向的 assets.phenomcanvas.com
 // 內容定址檔逐位元組相同（以 sha256 核），所以 styles.css 的 url('../fonts/<名>') 改指該網址。
-// 每個名字都要在 fonts-external.css 找到同名；v0.1.31 的 blob sha256 與網址裡的 sha256 相等就用該網址，
+// 名字在 fonts-external.css 有同名的外部檔就比 sha256；沒有同名（字型切片後舊名稱已不在 CSS）就直接走舊網址；v0.1.31 的 blob sha256 與網址裡的 sha256 相等就用該網址，
 // 不等（字型後來補過字）就改指 v1/<v0.1.31 的 sha256>/fonts/<名>，HEAD 回讀 200 且長度相符才寫入，判定在
 // legacy-font-url.mjs。
 const legacyPaths = [
@@ -133,7 +139,6 @@ for (const source of legacyPaths) {
     for (const m of [...text.matchAll(/url\('\.\.\/fonts\/([A-Za-z0-9._-]+\.woff2)'\)/g)]) {
       const name = m[1],
         external = externalUrls.get(name);
-      if (!external) throw new Error(`相容主題字型 ${name} 在 src/fonts-external.css 沒有同名的外部檔`);
       const blob = execFileSync('git', ['show', `${legacyCommit}:fonts/${name}`], {
         cwd: root,
         maxBuffer: 16 * 1024 * 1024,

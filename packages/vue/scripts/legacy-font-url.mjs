@@ -23,8 +23,10 @@ export async function resolveLegacyFontUrl({
   external,
   head = headStatus,
 }) {
-  if (!external) throw new Error(`相容主題字型 ${name} 在 src/fonts-external.css 沒有同名的外部檔`);
-  if (legacySha === external.sha256) return { url: external.url, source: 'external' };
+  // 2026-12-14：目前的 CSS 把內文、補字與 Erikas 切成多片，舊名稱（ext-subset、fallback-subset、
+  // Erikas 兩支 subset）不再出現在 fonts-external.css。沒有同名的外部檔時改走相容主題自己那個
+  // sha 的內容定址網址，同樣要 HEAD 回讀 200 且長度相符，不寫出指向不存在檔案的網址。
+  if (external && legacySha === external.sha256) return { url: external.url, source: 'external' };
   const url = `${ASSET_ORIGIN}/v1/${legacySha}/fonts/${name}`;
   const result = await head(url);
   if (result.status !== 200)

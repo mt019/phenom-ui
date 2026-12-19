@@ -35,7 +35,7 @@ rows, quiz rules and data access remain consumer responsibilities.
 
 | 元件 | React 正本 | 介面與行為 |
 |---|---|---|
-| BookTree | phenom-guzhun `src/components/lab/BookTree.jsx` | 整本書的目次，放進 ArticleLayout 的 `nav`。items 由呼叫端攤平為 `{ id, title, href, group, subgroup?, lead?, badge?, hint? }`，照書的順序排好；相鄰同名的 group、subgroup 併為一段。傳 onSelect 時每篇是按鈕，否則是 RouterLink。header 用 prop 或 `header` slot 傳入。分組、搜尋與捲動定位寫在 `bookTree.js`。zhujiahua 那份與 guzhun 只差 SearchField 的匯入來源，功能相同。 |
+| BookTree | phenom-guzhun `src/components/lab/BookTree.jsx` | 整本書的目次，放進 ArticleLayout 的 `nav`。items 由呼叫端攤平為 `{ id, title, href, group, subgroup?, lead?, badge?, hint? }`，照書的順序排好；相鄰同名的 group、subgroup 併為一段。傳 onSelect 時每篇是按鈕，否則是 RouterLink。header 用 prop 或 `header` slot 傳入。分組、搜尋與捲動定位寫在 `bookTree.js`。zhujiahua 那份與 guzhun 只差 SearchField 的匯入來源，功能相同。0.7.22 起另有 `linkWithSelect`（連同 onSelect 時葉子仍是帶 href 的 `<a>`，一般點擊攔下發 select，修飾鍵交給瀏覽器）與 `defaultExpanded`（`'all'` 預設、`'active'` 只展開 activeId 所在群組、或群組名陣列；activeId 變動時所在群組自動展開）。 |
 | HoverCard | phenom-ui 根目錄 `src/components/lab/HoverCard.jsx` | 包住一段文字的浮卡：滑過或聚焦時開啟，點擊固定，按 Esc 或點卡外關閉，同時只開一張。正文用 default slot，卡片內容用 `card` prop 或 `card` slot。開啟期間在 document 掛 keydown、pointerdown，在 window 掛 scroll（capture）與 resize，關閉與卸載時移除。定位計算寫在 `floatingCard.js`。 |
 | Math | 各站 `src/components/lab/Math.jsx` | `tex`、`display`、`className`。display 為 true 時輸出以 div 包住的區塊公式，否則以 span 包住的行內公式；KaTeX 選項與 React 版相同，見 `mathRender.js` 的 renderFormula。匯出名 Math 會遮蔽所在模組的全域 Math，該模組另用到 Math.max 之類時，改寫 `import { Math as Formula }`。 |
 | MathText | 各站 `src/components/lab/MathText.jsx` | 字串由 `text` prop 傳入；React 版由 children 傳入。 |
@@ -111,3 +111,25 @@ prerender script's job.
 AppearanceMenu uses a viewport-clamped popup outside scrollable rails. It keeps
 right alignment where space permits and cleans up scroll, resize and dismissal
 listeners when unmounted.
+
+## ReadingStream（0.7.22）
+
+連續閱讀流：把一長串項目接成一條可往下捲的文件流，讀到哪一項由元件量出並以事件交給呼叫端，
+根網址、路由與資料形狀都由呼叫端定。呼叫端提供完整的輕量清單 `items`
+（`{ id, label, group?, segment?, href?, level?, estimate? }`）、按段取內容的
+`loadSegment(key) => Promise<Record<id, data>>`、伺服器端與水合用的同步 `peekSegment(key)`，
+內容用 `item` slot 畫，骨架用 `skeleton` slot（預設是帶 `href` 的標題加估高佔位）。
+
+- 三級渲染：群組佔位、項目骨架、項目完整。伺服器端與水合第一次渲染只輸出 `ssr`
+  （`around`、`before`、`after`、`ids`、`groups`）指定的項目與群組，內容全來自 `peekSegment`，不發請求。
+- 內容換入時保持視窗頂端那一項不動（`useScrollAnchor`）；讀到哪一項以視窗上緣下 `line` px 的細帶量
+  （`useActiveByLine`，IntersectionObserver，不逐幀讀版面）；分段載入去重、失敗可重試
+  （`useSegmentLoader`）。三個 composable 可單獨使用。
+- 事件：`active(item)`、`update:activeId`、`loaded(key, data)`、`segment-error(key, error)`、
+  `scan({ item, lineY, root })`。暴露：`scrollTo(id, { instant?, focus? })`、`reveal(id)`、
+  `reload(segmentKey)`。
+- `syncUrl`（預設 `false`）：`'hash'` 或回傳網址的函式，讀者捲動造成的 active 改變才以
+  `history.replaceState` 節流回寫；程式捲動（`scrollTo`）期間不寫。
+- `prefers-reduced-motion: reduce` 時程式捲動直接到位。v1 項目渲染後不回收。
+- 配套：ArticleLayout 的 `scanHeadings`（傳 `false` 不掃正文標題）、RunningHead 的 `live`
+  （預設 `false`，書眉不再是 `role="status"`）。

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { scrollToAnchor } from '../../composables/anchorScroll.js';
 /*
  * 檢索結果頁的右欄：結果的目次（來源類型 → 層次，各帶筆數），點了跳到該組，捲動時高亮目前所在組
  * （站主 12-07）。toc 取 LayeredSearchResults 的 outline 事件。查人物時頂端列本名、前幾個稱呼與
@@ -43,7 +44,7 @@ function go(id: string, e: Event) {
   const el = document.getElementById(id);
   if (!el) return;
   e.preventDefault();
-  el.scrollIntoView();
+  scrollToAnchor(id);
   active.value = id;
 }
 onMounted(() => {

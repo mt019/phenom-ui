@@ -3,12 +3,12 @@
 站主 2026-07-30 確認，本套件現有的網頁字型二進位檔都可以再散布、可以嵌在網頁上。
 以下各檔取自 Canvas Lab 已入版控的字型包：
 
-- `HuiwenMincho-core-subset.woff2` — 內文，繁體中文，常用面（覆蓋各站文字 99.9% 的字元出現次數，先到）。
-- `HuiwenMincho-ext-subset.woff2` — 內文，繁體中文，其餘面（頁面出現罕用字時才下載；與常用面的聯集等於原本的全覆蓋子集）。
-- `ChironSungHK-fallback-subset.woff2` — 繁體中文補字（依 unicode-range 補 Huiwen 畫不出的碼位）。
+- `HuiwenMincho-core-subset.woff2` — 內文，繁體中文，預載面：拉丁、標點、全形與排名最前的 1,500 個漢字。2026-12-14 起與下列各片一同由 `scripts/build-font-slices.mjs` 從汇文母檔裁出。
+- `HuiwenMincho-w01.woff2` 起 — 內文次常用漢字，依排名每片 100 字；`HuiwenMincho-c01.woff2` 起 — 其餘漢字，依碼位每片 300 字；`HuiwenMincho-sym`、`-kana`、`-latinx` — 非漢字的少用區塊。各片帶自己的 unicode-range，頁面出現該片的字才下載；所有片的聯集等於切片前的全覆蓋子集。
+- `HuiwenMincho-ext-subset.woff2` — 2026-12-14 以前的其餘面，現在只當聯集檢查的對照來源，CSS 不再引用。
+- `ChironSungHK-w01.woff2` 起、`ChironSungHK-c01.woff2` 起 — 繁體中文補字（依 unicode-range 補汇文畫不出的碼位）。w 系列是各站見過的 296 字，依用量每片 48 字；c 系列是其餘 16,846 碼位，依碼位每片 1,000 字。來源是 2026-12-14 以前出貨的 `ChironSungHK-fallback-subset.woff2`（仍留在 fonts/ 當來源，CSS 不再引用）。
 - `HuiwenMincho-anglebrackets.woff2` — 篇名號 U+3008、U+3009 的全形版本，由 `scripts/build-angle-bracket-face.mjs` 從同一支汇文母檔產生。汇文把這兩個碼位畫成半形（advance 512，em 1024），而它自己的《》「」（）都是全形，半形的角括號排在漢字之間會貼著相鄰的筆畫。輪廓一個點都不動，改的是 advance 與位移；`validate-font-subsets.mjs` 驗 CSS 會選中的那一面 advance 等於 em。
-- `ErikasFarbband-subset.woff2` — 拉丁點綴，regular。2026-11-23 起為補字改作版，家族名 Erikas Farbband Phenom。
-- `ErikasFarbband-Bold-subset.woff2` — 拉丁點綴，bold。同上。
+- `ErikasFarbband-subset.woff2`、`ErikasFarbband-Bold-subset.woff2` — 拉丁點綴的整面子集（regular、bold）。2026-11-23 起為補字改作版，家族名 Erikas Farbband Phenom。2026-12-14 起兩支只當來源，CSS 引用的是從它們裁出的 `ErikasFarbband-lower／-upper／-punct／-rest.woff2`（bold 為 `ErikasFarbband-Bold-*`）：空格與小寫、大寫、數字與 ASCII 符號、其餘各一片。
 - `RadioNewsman-subset.woff2` — 拉丁標題。2026-11-23 起為補字改作版，家族名 Radio Newsman Phenom。
 
 三個拉丁面的檔名與 CSS 的 `font-family`（'Erikas Farbband'、'Radio Newsman'）未改，各站堆疊照舊；字型檔內 name 表的家族名改了。

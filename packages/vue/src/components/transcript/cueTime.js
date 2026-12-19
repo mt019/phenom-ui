@@ -175,3 +175,24 @@ export function cueShareUrl(href, cue) {
   url.hash = cue.anchor;
   return url.toString();
 }
+
+/** 跟讀模式的空白長度：該句實際播放長度（句段 stopAt−seekStart，按播放速度換算成真實時間）
+ *  乘以 factor，再限制在 min 與 max 秒之間。播放器與測試都只讀這一處。 */
+export const SHADOW_GAP = Object.freeze({ factor: 1.5, min: 1.5, max: 12 });
+/** 跟讀模式每句播放次數的兩檔，同一顆按鈕依序循環。 */
+export const SHADOW_PLAY_COUNTS = Object.freeze([1, 2]);
+
+/** 一句的實際播放秒數（真實時間）。句段以 seekStart／stopAt 為準，沒有時退回 start／end。 */
+export function cuePlaySeconds(cue, rate = 1) {
+  if (!cue) return 0;
+  const from = Number.isFinite(cue.seekStart) ? cue.seekStart : cue.start;
+  const to = Number.isFinite(cue.stopAt) ? cue.stopAt : cue.end;
+  const span = Number(to) - Number(from);
+  return Number.isFinite(span) && span > 0 ? span / clampRate(rate) : 0;
+}
+
+/** 跟讀空白秒數，見 SHADOW_GAP。 */
+export function shadowGapSeconds(cue, rate = 1) {
+  const { factor, min, max } = SHADOW_GAP;
+  return Math.min(max, Math.max(min, cuePlaySeconds(cue, rate) * factor));
+}

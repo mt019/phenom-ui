@@ -136,6 +136,33 @@ test('HoverCard：聚焦即開、Esc 關閉、同時只開一張，卸載後監�
   assert.equal(live.length, 0, JSON.stringify(live.map((r) => r.type)));
 });
 
+test('TermCard：聚焦開卡顯示釋義、計數與連結；term 為 null 時顯示載入中並發 need', async () => {
+  const TermCard = await load('TermCard.vue');
+  const term = { name: '侯孝賢', gloss: '臺灣電影導演。', counts: [{ label: '出現於', n: '4 集' }], links: [{ label: '條目頁', to: '/terms/侯孝賢/' }] };
+  const view = await mount(TermCard, { term }, { default: () => '侯孝賢' });
+  const marker = view.el.querySelector('[role="button"]') ?? view.el;
+  marker.dispatchEvent(new win.FocusEvent('focus'));
+  await settle();
+  const card = document.body.querySelector('[role="tooltip"]');
+  assert.match(card.textContent, /侯孝賢/);
+  assert.match(card.textContent, /臺灣電影導演。/);
+  assert.match(card.textContent, /出現於 4 集/);
+  assert.equal(card.querySelector('a').getAttribute('href'), '/terms/侯孝賢/');
+  view.unmount();
+  await settle();
+
+  let needs = 0;
+  const empty = await mount(TermCard, { term: null, onNeed: () => { needs += 1; } }, { default: () => '康德' });
+  const m2 = empty.el.querySelector('[role="button"]') ?? empty.el;
+  m2.dispatchEvent(new win.FocusEvent('focus'));
+  await settle();
+  assert.equal(needs, 1);
+  assert.match(document.body.querySelector('[role="tooltip"]').textContent, /條目資料載入中/);
+  empty.unmount();
+  await settle();
+  assert.equal(live.length, 0);
+});
+
 test('Math：區塊公式掛載為 div，行內為 span', async () => {
   const MathComponent = await load('Math.vue');
   const view = await mount({ render: () => [h(MathComponent, { tex: 'a+b', display: true }), h(MathComponent, { tex: 'c' })] });
@@ -405,5 +432,88 @@ test('SeoHead：換頁（page 與路由同時變）時 JSON-LD 與 canonical 隨
   assert.equal(document.title, '乙頁');
   assert.equal(document.head.querySelector('link[rel="canonical"]').getAttribute('href'), 'https://example.test/b/');
   assert.equal(document.head.querySelectorAll('script[data-seo-schema]').length, 1);
+  view.unmount();
+});
+
+test('SegmentedControl：點選與方向鍵、再按已選項不發事件、卸載後監聽器歸零', async () => {
+  const Seg = await load('SegmentedControl.vue');
+  const picked = [];
+  const before = live.length;
+  const view = await mount(Seg, {
+    modelValue: 'a',
+    ariaLabel: '範圍',
+    options: [{ value: 'a', label: '甲' }, { value: 'b', label: '乙' }, { value: 'c', label: '丙' }],
+    'onUpdate:modelValue': (v) => picked.push(v),
+  });
+  const items = [...view.el.querySelectorAll('button')];
+  assert.equal(items.length, 3);
+  assert.equal(view.el.querySelector('[aria-label="範圍"]') !== null, true);
+  items[0].click();
+  await settle();
+  assert.deepEqual(picked, [], '再按已選的那一項不發事件');
+  items[1].click();
+  await settle();
+  assert.deepEqual(picked, ['b']);
+  // 方向鍵：焦點移到下一項（roving focus）。
+  items[0].focus();
+  items[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  await settle();
+  assert.equal(document.activeElement, items[1], '右鍵把焦點移到下一項');
+  view.unmount();
+  assert.equal(live.length, before, '卸載後監聽器歸零');
+});
+
+test('MenuButton：點按鈕開、面板放在 body 底下、Esc 關閉並把焦點還給按鈕', async () => {
+  const Menu = await load('MenuButton.vue');
+  const view = await mount(Menu, { label: '匯出' }, { default: () => h('button', { id: 'inside' }, '內容') });
+  const trigger = view.el.querySelector('button');
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  trigger.focus();
+  trigger.click();
+  await settle();
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  const inside = document.getElementById('inside');
+  assert.ok(inside, '面板內容出現');
+  assert.equal(view.el.contains(inside), false, '面板經 Portal 放在掛載點之外');
+  assert.equal(inside.closest('[role="dialog"]')?.getAttribute('aria-label'), '匯出');
+  document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.getElementById('inside'), null, '收合後面板移除');
+  assert.equal(document.activeElement, trigger, '焦點回到按鈕');
+  view.unmount();
+});
+
+test('CiteBlock：切換格式換文字、複製寫入剪貼簿並暫改為已複製、匯出選單以 Blob 下載', async () => {
+  const Cite = await load('CiteBlock.vue');
+  const written = [];
+  Object.defineProperty(win.navigator, 'clipboard', { value: { writeText: async (t) => { written.push(t); } }, configurable: true });
+  const saved = [];
+  const realCreate = URL.createObjectURL;
+  URL.createObjectURL = (b) => { saved.push(b); return 'blob:test'; };
+  URL.revokeObjectURL = () => {};
+  const formats = [{ key: 'zh', label: '中文', text: '中文引註' }, { key: 'en', label: 'Chicago', text: 'English cite' }];
+  const downloads = [{ label: 'BibTeX', filename: 'x.bib', mime: 'text/plain', text: '@misc{x}' }];
+  const view = await mount(Cite, { formats, downloads });
+  const text = () => view.el.querySelector('[data-cite-text]').textContent.trim();
+  assert.equal(text(), '中文引註', '第一項預設顯示');
+  [...view.el.querySelectorAll('button')].find((b) => b.textContent.includes('Chicago')).click();
+  await settle();
+  assert.equal(text(), 'English cite');
+  const copy = view.el.querySelector('[data-cite-copy]');
+  copy.click();
+  await settle();
+  assert.deepEqual(written, ['English cite']);
+  assert.equal(copy.textContent.trim(), '已複製');
+  const menu = [...view.el.querySelectorAll('button')].find((b) => b.textContent.trim() === '匯出');
+  menu.click();
+  await settle();
+  const item = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'BibTeX');
+  assert.ok(item, '匯出選單列出下載項');
+  item.click();
+  await settle();
+  assert.equal(saved.length, 1);
+  assert.equal(await saved[0].text(), '@misc{x}');
+  URL.createObjectURL = realCreate;
   view.unmount();
 });

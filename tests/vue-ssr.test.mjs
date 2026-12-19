@@ -170,6 +170,19 @@ test('AppearanceMenu：窄螢幕只有線條圖示，無框無底，lg 以上才
   assert.match(html, /<svg/);
 });
 
+test('AppearanceMenu compact：頁首密度 ≥ 1 時觸發鈕固定 44px，選擇器與觸發鈕的 class 一致（字級放大時不隨 rem 變寬）', async () => {
+  const Menu = await load('AppearanceMenu.vue');
+  const html = await render(Menu, { compact: true });
+  const cls = html.match(/<button[^>]*class="([^"]*)"/)[1].split(/\s+/);
+  assert.ok(cls.includes('is-compact'), cls.join(' '));
+  const { readFile } = await import('node:fs/promises');
+  const sfc = await readFile(new URL('../packages/vue/src/components/reading/AppearanceMenu.vue', import.meta.url), 'utf8');
+  const rule = sfc.match(/\.([\w-]+)\.is-compact\s*\{([^}]*)\}/);
+  assert.ok(rule, 'compact 規則存在');
+  assert.ok(cls.includes(rule[1]), `compact 規則的 .${rule[1]} 要在觸發鈕上`);
+  assert.match(rule[2], /width:\s*44px/);
+});
+
 test('改以 Reka UI 為底的五個互動元件：伺服器端渲染不報錯、不碰 window、不輸出浮層節點', async () => {
   assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
   const [MobileRail, PdfViewer, AppearanceMenu, Dropdown, Tabs] = await Promise.all(
@@ -202,4 +215,56 @@ test('ArticleLayout：傳 tocItems 時目次在伺服器端就輸出，未傳時
   assert.match(withToc, /href="#b"[^>]*>[^<]*第二節/);
   const without = await render(Article, { title: '測試' }, { default: () => h('h2', { id: 'a' }, '第一節') });
   assert.doesNotMatch(without, /href="#a"/);
+});
+
+test('MenuButton 與 SegmentedControl：伺服器端渲染不碰 window，面板沒開不輸出內容，單選分段帶 aria', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const [MenuButton, SegmentedControl] = await Promise.all(['MenuButton.vue', 'SegmentedControl.vue'].map(load));
+  const menu = await render(MenuButton, { label: '檢視' }, { default: () => h('p', '面板內容') });
+  assert.match(menu, />檢視</);
+  assert.match(menu, /aria-haspopup="dialog"/);
+  assert.match(menu, /aria-expanded="false"/);
+  assert.doesNotMatch(menu, /role="menu"/);
+  assert.equal(menu.includes('面板內容'), false, '面板沒開，不輸出內容');
+  const options = [
+    { value: 'a', label: '行憲後', detail: '釋字', count: 5 },
+    { value: 'b', label: '行憲前' },
+  ];
+  const seg = await render(SegmentedControl, { modelValue: 'a', options, ariaLabel: '範圍' });
+  assert.match(seg, /aria-label="範圍"/);
+  assert.match(seg, /行憲後/);
+  assert.match(seg, /hidden[^"]*sm:inline[^"]*">釋字/, 'detail 在 sm 以下隱藏');
+  assert.equal(seg.match(/data-state="on"/g)?.length, 1, '單選：只有一項為 on');
+  assert.match([...seg.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]).join(), /0,-1$/, 'roving tabindex：只有選中的項在 Tab 序列內');
+});
+
+test('CiteBlock：伺服器端渲染輸出第一種格式的文字與複製鈕，匯出面板不輸出', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const Cite = await load('CiteBlock.vue');
+  const html = await render(Cite, {
+    formats: [{ key: 'zh', label: '中文', text: '〈某冊〉，《某檔案》。' }, { key: 'en', label: 'Chicago', text: 'Other' }],
+    downloads: [{ label: 'RIS', filename: 'x.ris', mime: 'text/plain', text: 'TY  - GEN' }],
+  });
+  assert.match(html, /〈某冊〉，《某檔案》。/);
+  assert.match(html, /複製/);
+  assert.match(html, />匯出</);
+  assert.equal(html.includes('TY  - GEN'), false);
+  assert.equal(html.includes('Other'), false, '只輸出所選格式');
+  const bare = await render(Cite, { formats: [{ key: 'zh', label: '中文', text: 'x' }], title: '' });
+  assert.doesNotMatch(bare, /<h2/, '空標題不畫 h2');
+});
+
+test('RangeSlider：伺服器端渲染不碰 window，用 Reka Slider、帶 aria，不輸出原生 range', async () => {
+  assert.equal(typeof window, 'undefined', '本檔不載入 DOM');
+  const RangeSlider = await load('RangeSlider.vue');
+  const html = await render(RangeSlider, { modelValue: 1990, min: 1948, max: 2026, ariaLabel: '選年份' });
+  assert.doesNotMatch(html, /type="range"/, '不得是原生 range');
+  assert.match(html, /role="slider"/);
+  assert.match(html, /aria-label="選年份"/);
+  assert.match(html, /aria-valuemin="1948"/);
+  assert.match(html, /aria-valuemax="2026"/);
+  // aria-valuenow 由瀏覽器端補上；伺服器端以已選範圍的比例核對值：(2026-1990)/(2026-1948) = 46.15%。
+  assert.match(html, /right:46\.15/);
+  const empty = await render(RangeSlider, { modelValue: null, min: 1948, max: 2026, ariaLabel: '選年份' });
+  assert.match(empty, /right:0%/, '未選時停在 max');
 });

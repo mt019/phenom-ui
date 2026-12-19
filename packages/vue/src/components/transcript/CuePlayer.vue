@@ -4,10 +4,12 @@
 //   頁面標記：cue 元素帶 id＝anchor 與 data-cue；跳轉連結帶 data-cue-link＝anchor（href 可為 ?t=…#…）。
 // SSR 時只輸出靜態的播放列與 <audio preload="none">，window、document、audio 都在 onMounted 之後才碰。
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { Link2, LocateFixed, Pause, Play, SkipForward } from 'lucide-vue-next';
+import { SelectContent, SelectItem, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectViewport } from 'reka-ui';
+import { ChevronDown, Eye, EyeOff, Link2, LocateFixed, Pause, Play, SkipForward } from 'lucide-vue-next';
 import RateControl from './RateControl.vue';
 import {
   RATE_STORAGE_KEY,
+  SHADOW_PLAY_COUNTS,
   anchorFromHash,
   browserStorage,
   clampRate,
@@ -18,6 +20,7 @@ import {
   parseTimeParam,
   rateKeyDelta,
   readStoredRate,
+  shadowGapSeconds,
   stepRate,
   writeStoredRate,
 } from './cueTime.js';
@@ -38,13 +41,18 @@ const props = defineProps({
   // 開啟深連結只定位；播放仍由讀者按下按鈕。
   autoplayFromUrl: { type: Boolean, default: false },
   learning: { type: Boolean, default: false },
+  // Full recordings finish at native EOF, including their trailing silence.
+  wholeFile: { type: Boolean, default: false },
+  singleLabel: { type: String, default: '單句' },
   clipBaseUrl: { type: String, default: '' },
   initialMode: { type: String, default: 'continuous' },
 });
 
 const audio = ref();
 const playing = ref(false);
-const mode = ref(['continuous','single','repeat'].includes(props.initialMode) ? props.initialMode : 'continuous');
+// 跟讀（shadow）只給句段播放；整檔播放（FSI wholeFile）的原音已含跟讀留白，不提供。
+const shadowAvailable = computed(() => props.learning && !props.wholeFile);
+const mode = ref(['continuous','single','repeat'].includes(props.initialMode) || (props.initialMode === 'shadow' && props.learning && !props.wholeFile) ? props.initialMode : 'continuous');
 const selectedIndex = ref(-1);
 const completed = ref(false);
 let boundaryTimer;
@@ -65,6 +73,97 @@ const activeEl = shallowRef(null);
 const root = ref();
 let resize;
 let endDrag = () => {};
+
+// 跟讀：句段自然播完（EOF）後留空白讓讀者開口，空白結束再播同一句或進下一句。
+const shadowPlays = ref(SHADOW_PLAY_COUNTS[SHADOW_PLAY_COUNTS.length - 1]);
+const listenFirst = ref(false);
+const shadowPasses = ref(0); // 目前這句在本輪已播完的次數
+const revealed = ref(new Set()); // 跟讀模式下已完整播完過一次的句子
+const gap = ref(null); // { index, total, remaining, startedAt, running }（毫秒）
+const gapProgress = ref(0);
+let gapTimer;
+let gapFrame = 0;
+const gapActive = computed(() => !!gap.value?.running);
+const veiledIndex = computed(() =>
+  mode.value === 'shadow' && listenFirst.value && selectedIndex.value >= 0 && !revealed.value.has(selectedIndex.value)
+    ? selectedIndex.value : -1);
+let veiledEls = [];
+function applyVeil(index) {
+  for (const node of veiledEls) node.classList.remove('cue-veiled');
+  veiledEls = [];
+  const cue = props.cues[index];
+  const el = cue ? document.getElementById(cue.anchor) : null;
+  if (!el) return;
+  veiledEls = [el, el.closest('[data-cue-group]')].filter(Boolean);
+  for (const node of veiledEls) node.classList.add('cue-veiled');
+}
+function stopGapClock() {
+  clearTimeout(gapTimer);
+  cancelAnimationFrame(gapFrame);
+  gapFrame = 0;
+}
+function cancelShadow() {
+  stopGapClock();
+  gap.value = null;
+  gapProgress.value = 0;
+  shadowPasses.value = 0;
+}
+function drawGap() {
+  const g = gap.value;
+  if (!g?.running) { gapFrame = 0; return; }
+  gapProgress.value = Math.min(1, (g.total - g.remaining + (Date.now() - g.startedAt)) / g.total);
+  gapFrame = requestAnimationFrame(drawGap);
+}
+function resumeGap() {
+  const g = gap.value;
+  if (!g || g.running) return;
+  g.running = true;
+  g.startedAt = Date.now();
+  clearTimeout(gapTimer);
+  gapTimer = setTimeout(finishGap, g.remaining);
+  cancelAnimationFrame(gapFrame);
+  gapFrame = requestAnimationFrame(drawGap);
+}
+function suspendGap() {
+  const g = gap.value;
+  if (!g?.running) return;
+  stopGapClock();
+  g.remaining = Math.max(0, g.remaining - (Date.now() - g.startedAt));
+  g.running = false;
+  gapProgress.value = Math.min(1, (g.total - g.remaining) / g.total);
+}
+// 只在句段自然播完（EOF，或無句段檔時的句末邊界）之後呼叫。
+function startGap() {
+  const index = selectedIndex.value;
+  const cue = props.cues[index];
+  if (!cue) return;
+  stopGapClock();
+  if (!revealed.value.has(index)) revealed.value = new Set(revealed.value).add(index);
+  shadowPasses.value += 1;
+  const total = shadowGapSeconds(cue, rate.value) * 1000;
+  gap.value = { index, total, remaining: total, startedAt: 0, running: false };
+  gapProgress.value = 0;
+  resumeGap();
+}
+function finishGap() {
+  const g = gap.value;
+  stopGapClock();
+  gap.value = null;
+  gapProgress.value = 0;
+  if (!g || mode.value !== 'shadow') return;
+  const again = shadowPasses.value < shadowPlays.value;
+  const next = again ? g.index : g.index + 1;
+  if (!props.cues[next]) { shadowPasses.value = 0; completed.value = true; return; }
+  if (!again) shadowPasses.value = 0;
+  const wasFollowing = following.value;
+  // 再播同一句：重新載入句段，從句段 0 開始；不沿用計時器截斷。
+  selectCue(next, { autoplay: true, scroll: wasFollowing, shadowContinue: true });
+  following.value = wasFollowing;
+}
+function cycleShadowPlays() {
+  const i = SHADOW_PLAY_COUNTS.indexOf(shadowPlays.value);
+  shadowPlays.value = SHADOW_PLAY_COUNTS[(i + 1) % SHADOW_PLAY_COUNTS.length];
+}
 
 const total = computed(() => knownDuration.value || props.duration || 0);
 const progress = computed(() => (total.value ? Math.min(1, position.value / total.value) : 0));
@@ -113,7 +212,7 @@ function scrollToActive(instant = false) {
 
 function clearBoundary() { clearTimeout(boundaryTimer); }
 function checkBoundary() {
-  if (props.clipBaseUrl) return; // The bounded PCM file ends at the exact cut sample.
+  if (props.wholeFile || props.clipBaseUrl) return; // Native EOF owns full recordings and bounded PCM files.
   const el = audio.value;
   const cue = props.cues[selectedIndex.value];
   if (!props.learning || mode.value === 'continuous' || !cue || !el || !playing.value || changingBoundary) return;
@@ -132,27 +231,52 @@ function checkBoundary() {
     clearBoundary();
     boundaryTimer = setTimeout(() => { changingBoundary = false; checkBoundary(); }, 20);
   } else {
-    completed.value = true;
+    const shadow = mode.value === 'shadow';
+    if (!shadow) completed.value = true;
     el.pause();
     el.currentTime = Math.max(0, stop - sourceOffset.value);
     changingBoundary = false;
+    if (shadow) startGap();
   }
 }
 function selectCue(index, options = {}) {
   if (!props.cues[index]) return;
+  if (!options.shadowContinue) cancelShadow();
+  else { stopGapClock(); gap.value = null; }
   selectedIndex.value = index;
   completed.value = false;
   clearBoundary();
-  return seek(Math.max(0, Number.isFinite(props.cues[index].seekStart) ? props.cues[index].seekStart : props.cues[index].start), { ...options, accurate: true });
+  return seek(props.wholeFile ? 0 : Math.max(0, Number.isFinite(props.cues[index].seekStart) ? props.cues[index].seekStart : props.cues[index].start), { ...options, accurate: true });
 }
 function nextCue() {
   const current = mode.value === 'continuous' ? Math.max(0, cueIndexAt(props.cues, position.value)) : selectedIndex.value >= 0 ? selectedIndex.value : Math.max(0, activeIndex.value);
   selectCue(Math.min(current + 1, props.cues.length - 1), { autoplay: true });
 }
-function setMode(event) {
-  mode.value = event.target.value;
+const modeOptions = computed(() => [
+  { value: 'continuous', label: '連播' },
+  { value: 'single', label: props.singleLabel },
+  { value: 'repeat', label: '重複' },
+  ...(shadowAvailable.value ? [{ value: 'shadow', label: '跟讀' }] : []),
+]);
+const modeLabel = computed(() => modeOptions.value.find((o) => o.value === mode.value)?.label ?? '');
+const modeOpen = ref(false);
+// 選單往上開時越過整條播放列（窄屏時觸發鈕在第二列，上方還有播放軌），不蓋住播放軌。
+const modeSideOffset = ref(6);
+function onModeOpen(open) {
+  modeOpen.value = open;
+  if (!open) return;
+  const trigger = root.value?.querySelector('.cue-mode');
+  const top = root.value?.getBoundingClientRect().top;
+  modeSideOffset.value = trigger && Number.isFinite(top) ? Math.max(6, Math.round(trigger.getBoundingClientRect().top - top) + 6) : 6;
+}
+// 接受模式字串（Reka UI Select 的 update:modelValue）或舊式 change 事件。
+function setMode(next) {
+  const value = typeof next === 'string' ? next : next?.target?.value;
+  if (!modeOptions.value.some((o) => o.value === value)) return;
+  mode.value = value;
   completed.value = false;
   clearBoundary();
+  cancelShadow();
   const t = audio.value ? audio.value.currentTime + sourceOffset.value : position.value;
   const at = props.cues.findIndex(c => t >= (c.seekStart ?? c.start) && t < (c.stopAt ?? c.end));
   selectedIndex.value = at >= 0 ? at : Math.max(0, cueIndexAt(props.cues, t));
@@ -176,6 +300,7 @@ function loop() {
 async function play() {
   const el = audio.value;
   if (!el) return;
+  if (gap.value) { resumeGap(); return; }
   if (props.learning && mode.value !== 'continuous' && (completed.value || selectedIndex.value < 0)) {
     return selectCue(selectedIndex.value >= 0 ? selectedIndex.value : Math.max(0, activeIndex.value), { scroll: false, autoplay: true });
   }
@@ -183,18 +308,20 @@ async function play() {
     await el.play();
     blocked.value = false;
   } catch (error) {
-    // 瀏覽器不讓自動播放時停在原處，等讀者按播放。
-    if (error?.name === 'NotAllowedError') blocked.value = true;
+    // 瀏覽器不讓自動播放時停在原處，等讀者按播放；跟讀空白不留殘餘計時。
+    if (error?.name === 'NotAllowedError') { blocked.value = true; cancelShadow(); }
   }
 }
 
 function pause() {
+  if (gap.value) { suspendGap(); return; }
   resumeSeekIntent = false;
   clearBoundary();
   audio.value?.pause();
 }
 
 function toggle() {
+  if (gap.value) { if (gap.value.running) suspendGap(); else resumeGap(); return; }
   if (playing.value) pause();
   else if (props.learning && completed.value && mode.value === 'single' && selectedIndex.value < props.cues.length - 1) nextCue();
   else play();
@@ -266,6 +393,7 @@ function seek(seconds, { autoplay = false, scroll = true, instant = false, accur
 }
 
 function seekBy(delta) {
+  cancelShadow();
   seek(position.value + delta, { scroll: following.value });
 }
 
@@ -313,6 +441,7 @@ function onTrackPointer(event) {
   if (!rect || !total.value) return;
   const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
   const seconds = ratio * total.value;
+  cancelShadow();
   if (props.learning && mode.value !== 'continuous') {
     selectedIndex.value = Math.max(0, cueIndexAt(props.cues, seconds));
     completed.value = false;
@@ -424,7 +553,10 @@ const media = {
     sync();
   },
   ended: () => {
-    if (props.clipBaseUrl && mode.value === 'repeat' && selectedIndex.value>=0) { playing.value=false; cancelAnimationFrame(frame); selectCue(selectedIndex.value,{autoplay:true,scroll:following.value}); return; }
+    if (mode.value === 'shadow' && !props.wholeFile && selectedIndex.value >= 0) {
+      clearBoundary(); playing.value = false; cancelAnimationFrame(frame); sync(); startGap(); return;
+    }
+    if ((props.wholeFile || props.clipBaseUrl) && mode.value === 'repeat' && selectedIndex.value>=0) { playing.value=false; cancelAnimationFrame(frame); selectCue(selectedIndex.value,{autoplay:true,scroll:following.value}); return; }
     if(props.learning && mode.value === 'single')completed.value=true;
     clearBoundary();
     playing.value = false;
@@ -477,6 +609,8 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  cancelShadow();
+  applyVeil(-1);
   seekGeneration++;
   cancelMediaWait();
   clearBoundary();
@@ -495,7 +629,9 @@ onBeforeUnmount(() => {
   document.documentElement.style.removeProperty('--cue-player-h');
 });
 
-defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
+watch(veiledIndex, applyVeil, { flush: 'post' });
+
+defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode, setMode, shadowPlays, listenFirst });
 </script>
 
 <template>
@@ -503,6 +639,7 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
     ref="root"
     :data-source-offset="sourceOffset"
     :data-position="position"
+    :data-mode="learning ? mode : undefined"
     class="cue-player fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper"
     role="region"
     aria-label="音訊播放"
@@ -523,19 +660,53 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
         :aria-valuetext="`${formatClock(position)}／${formatClock(total)}`"
         @pointerdown="onTrackDown"
         @keydown="onTrackKey"
-        ><div class="cue-track-rail"
-          ><div class="cue-track-fill" :style="{ width: `${progress * 100}%` }" /></div
+        ><div :class="['cue-track-rail', { 'is-shadow-gap': gap }]"
+          ><div class="cue-track-fill" :style="{ width: `${progress * 100}%` }" /><div
+            v-if="gap"
+            class="cue-track-gap"
+            data-shadow-gap
+            :style="{ width: `${gapProgress * 100}%` }"
+        /></div
       ></div>
       <button
         type="button"
         class="cue-btn order-first sm:order-first"
-        :aria-label="playing ? '暫停' : learning && completed && mode === 'single' && selectedIndex < cues.length - 1 ? '播放下一句' : '播放'"
+        :aria-label="playing || gapActive ? '暫停' : gap ? '繼續跟讀' : learning && completed && mode === 'single' && selectedIndex < cues.length - 1 ? '播放下一句' : '播放'"
         @click="toggle"
-        ><Pause v-if="playing" :size="18" /><Play v-else :size="18"
+        ><Pause v-if="playing || gapActive" :size="18" /><Play v-else :size="18"
       /></button>
       <button v-if="learning" type="button" class="cue-btn" aria-label="下一句" :disabled="selectedIndex >= cues.length - 1" @click="nextCue"><SkipForward :size="18" /></button>
-      <label v-if="learning" class="cue-mode-wrap"><span>模式</span><select :value="mode" class="cue-mode" aria-label="播放模式" @change="setMode"><option value="continuous">連播</option><option value="single">單句</option><option value="repeat">重複</option></select></label>
-      <span class="shrink-0 font-accent text-token-xs tabular-nums text-ink-muted"
+      <!-- 播放模式：Reka UI Select（觸發鈕 role=combobox）；開合、方向鍵、Esc、外點關閉與回焦由 Reka UI 處理，選單往上開，避開固定在底部的播放列。 -->
+      <span v-if="learning" class="cue-mode-wrap"
+        ><span aria-hidden="true">模式</span
+        ><SelectRoot :model-value="mode" :open="modeOpen" @update:open="onModeOpen" @update:model-value="setMode"
+          ><SelectTrigger class="cue-mode phenom-focusable" aria-label="播放模式"
+            ><span class="cue-mode-value">{{ modeLabel }}</span><ChevronDown :size="12" aria-hidden="true" class="shrink-0 text-ink-faint"
+          /></SelectTrigger
+          ><SelectPortal
+            ><SelectContent
+              position="popper"
+              side="top"
+              align="start"
+              :side-offset="modeSideOffset"
+              :collision-padding="8"
+              class="cue-mode-menu phenom-motion-pop z-50 min-w-[6rem] overflow-hidden rounded-token-md border border-line-soft bg-paper shadow-token-sm"
+              ><SelectViewport class="py-1"
+                ><SelectItem
+                  v-for="o in modeOptions"
+                  :key="o.value"
+                  :value="o.value"
+                  :data-value="o.value"
+                  class="cue-mode-item"
+                  ><SelectItemText>{{ o.label }}</SelectItemText></SelectItem
+                ></SelectViewport
+            ></SelectContent
+          ></SelectPortal
+        ></SelectRoot
+      ></span>
+      <button v-if="shadowAvailable && mode === 'shadow'" type="button" class="cue-btn cue-shadow-count font-accent text-token-xs tabular-nums" :aria-label="`每句播放 ${shadowPlays} 次`" title="每句播放次數" @click="cycleShadowPlays">{{ shadowPlays }}×</button>
+      <button v-if="shadowAvailable && mode === 'shadow'" type="button" class="cue-btn cue-listen-first" :aria-pressed="listenFirst" aria-label="先聽後看" title="先聽後看：句子播完才顯示文字" @click="listenFirst = !listenFirst"><EyeOff v-if="listenFirst" :size="18" /><Eye v-else :size="18" /></button>
+      <span :class="['cue-clock shrink-0 font-accent text-token-xs tabular-nums text-ink-muted', { 'is-shadow': mode === 'shadow' }]"
         >{{ formatClock(position) }}<span class="max-sm:hidden">／{{ formatClock(total) }}</span></span
       >
       <span class="flex-1 sm:hidden" />
@@ -563,13 +734,19 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
       >
     </div>
     <p v-if="blocked" class="sr-only" aria-live="polite">瀏覽器未允許自動播放，請按播放鍵。</p>
+    <p v-if="shadowAvailable" class="sr-only" aria-live="polite">{{ gapActive ? '請跟讀' : '' }}</p>
   </div>
 </template>
 
 <style>
 .cue-mode-wrap { display:inline-flex; align-items:center; gap:.25rem; flex-shrink:0; }
 .cue-mode-wrap > span { font-size:.6875rem; color:var(--c-ink-faint); }
-.cue-mode { background: var(--c-paper); color: var(--c-ink-muted); font: inherit; font-size: .8125rem; min-height: 44px; max-width: 4rem; }
+.cue-mode { display:inline-flex; align-items:center; gap:.125rem; background: var(--c-paper); color: var(--c-ink-muted); font: inherit; font-size: .8125rem; min-height: 44px; max-width: 4rem; padding: 0 .125rem; border-radius: var(--radius-sm, 4px); transition: color 120ms ease; }
+.cue-mode:hover, .cue-mode[data-state='open'] { color: var(--c-accent); }
+.cue-mode-value { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.cue-mode-item { display:flex; align-items:center; min-height:2.75rem; padding:0 .875rem; font-size:.8125rem; color:var(--c-ink-muted); cursor:pointer; outline:none; user-select:none; }
+.cue-mode-item[data-highlighted] { background: var(--tone-rose-bg); color: var(--c-ink); }
+.cue-mode-item[data-state='checked'] { color: var(--tone-rose-tx); }
 .cue-player .cue-btn {
   display: inline-flex;
   align-items: center;
@@ -602,6 +779,18 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
   background: var(--c-accent);
   border-radius: 2px;
 }
+.cue-player .cue-track-rail.is-shadow-gap { height: 5px; background: var(--tone-rose-bg); }
+.cue-player .cue-track-rail.is-shadow-gap .cue-track-fill { visibility: hidden; }
+.cue-player .cue-track-gap {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--tone-rose-tx);
+  border-radius: 2px;
+}
+.cue-player .cue-listen-first[aria-pressed='true'] { color: var(--tone-rose-tx); }
+.cue-player .cue-shadow-count, .cue-player .cue-listen-first { justify-content: center; min-width: 1.75rem; padding: 0 .125rem; }
+/* 窄屏的跟讀模式讓出時間顯示的位置給兩顆跟讀按鈕，播放列不多換一行，播放鍵不移位。 */
+@media (max-width: 379px) { .cue-player .cue-clock.is-shadow { display: none; } }
 .cue-player .cue-track:focus-visible {
   outline: 2px solid var(--c-accent);
   outline-offset: 2px;
@@ -619,6 +808,14 @@ defineExpose({ seek, play, pause, toggle, selectCue, nextCue, mode });
 }
 [data-cue].cue-active {
   background: var(--tone-rose-bg);
+}
+/* 先聽後看：句子在第一次播完前不顯示文字，仍占原位與高亮，不跳版。 */
+[data-cue].cue-veiled {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+[data-cue-group].cue-veiled [data-cue-translation] {
+  visibility: hidden;
 }
 .cue-player .cue-return { justify-content:center; width:2.5rem; flex:0 0 2.5rem; padding:0; }
 @media(max-width:639px) { .cue-player .cue-share { display:none; } }

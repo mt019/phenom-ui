@@ -2,25 +2,578 @@
   "origin": "https://assets.phenomcanvas.com",
   "files": [
     {
-      "source": "HuiwenMincho-ext-subset.woff2",
-      "bytes": 5769404,
-      "sha256": "53316059f303939534133e5f417d7c3588eb7e7243088ec14b84f5be6d9b0988",
-      "key": "v1/53316059f303939534133e5f417d7c3588eb7e7243088ec14b84f5be6d9b0988/fonts/HuiwenMincho-ext-subset.woff2",
-      "url": "https://assets.phenomcanvas.com/v1/53316059f303939534133e5f417d7c3588eb7e7243088ec14b84f5be6d9b0988/fonts/HuiwenMincho-ext-subset.woff2"
+      "source": "HuiwenMincho-c01.woff2",
+      "bytes": 184020,
+      "sha256": "61fa9a9ad2c7a17626a248689942bde43aee1661edd39f9a7aa8ca94b888e086",
+      "key": "v1/61fa9a9ad2c7a17626a248689942bde43aee1661edd39f9a7aa8ca94b888e086/fonts/HuiwenMincho-c01.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/61fa9a9ad2c7a17626a248689942bde43aee1661edd39f9a7aa8ca94b888e086/fonts/HuiwenMincho-c01.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c02.woff2",
+      "bytes": 186600,
+      "sha256": "9057443a73469cf24b44eef4b0d1247003e8f7ceb63000c68531c2b1f6b7d5c8",
+      "key": "v1/9057443a73469cf24b44eef4b0d1247003e8f7ceb63000c68531c2b1f6b7d5c8/fonts/HuiwenMincho-c02.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9057443a73469cf24b44eef4b0d1247003e8f7ceb63000c68531c2b1f6b7d5c8/fonts/HuiwenMincho-c02.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c03.woff2",
+      "bytes": 189084,
+      "sha256": "3450770849ae00b9124eba21f591cc7c652f119f48bdb9e8ae4cab3112820cca",
+      "key": "v1/3450770849ae00b9124eba21f591cc7c652f119f48bdb9e8ae4cab3112820cca/fonts/HuiwenMincho-c03.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/3450770849ae00b9124eba21f591cc7c652f119f48bdb9e8ae4cab3112820cca/fonts/HuiwenMincho-c03.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c04.woff2",
+      "bytes": 209556,
+      "sha256": "3fc5abd233890ed7877a067ac3a36db570062d315513ddb0b02ee4143c0d2f87",
+      "key": "v1/3fc5abd233890ed7877a067ac3a36db570062d315513ddb0b02ee4143c0d2f87/fonts/HuiwenMincho-c04.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/3fc5abd233890ed7877a067ac3a36db570062d315513ddb0b02ee4143c0d2f87/fonts/HuiwenMincho-c04.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c05.woff2",
+      "bytes": 203064,
+      "sha256": "86ee4d298f13b779c485a24f9f849d078448b1047f5268ba659403d78e9031be",
+      "key": "v1/86ee4d298f13b779c485a24f9f849d078448b1047f5268ba659403d78e9031be/fonts/HuiwenMincho-c05.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/86ee4d298f13b779c485a24f9f849d078448b1047f5268ba659403d78e9031be/fonts/HuiwenMincho-c05.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c06.woff2",
+      "bytes": 195776,
+      "sha256": "246f69306d2d899a9394c57cd2210551c15006fd5949ce27475a6e60bb3c8a0b",
+      "key": "v1/246f69306d2d899a9394c57cd2210551c15006fd5949ce27475a6e60bb3c8a0b/fonts/HuiwenMincho-c06.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/246f69306d2d899a9394c57cd2210551c15006fd5949ce27475a6e60bb3c8a0b/fonts/HuiwenMincho-c06.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c07.woff2",
+      "bytes": 192484,
+      "sha256": "8bcf9a02ad8ce512998f97aee54befb8332e469ae8381bcc58208d998a2ee0e3",
+      "key": "v1/8bcf9a02ad8ce512998f97aee54befb8332e469ae8381bcc58208d998a2ee0e3/fonts/HuiwenMincho-c07.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/8bcf9a02ad8ce512998f97aee54befb8332e469ae8381bcc58208d998a2ee0e3/fonts/HuiwenMincho-c07.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c08.woff2",
+      "bytes": 208288,
+      "sha256": "dad31b448a8cfb77d99a5c766db659635f2ae1bcd428db66cf2857f6fc227413",
+      "key": "v1/dad31b448a8cfb77d99a5c766db659635f2ae1bcd428db66cf2857f6fc227413/fonts/HuiwenMincho-c08.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/dad31b448a8cfb77d99a5c766db659635f2ae1bcd428db66cf2857f6fc227413/fonts/HuiwenMincho-c08.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c09.woff2",
+      "bytes": 209232,
+      "sha256": "13ce18cd2cb268b9e2c1b8c143cab4477550d6722651a5376313d7a16641f59f",
+      "key": "v1/13ce18cd2cb268b9e2c1b8c143cab4477550d6722651a5376313d7a16641f59f/fonts/HuiwenMincho-c09.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/13ce18cd2cb268b9e2c1b8c143cab4477550d6722651a5376313d7a16641f59f/fonts/HuiwenMincho-c09.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c10.woff2",
+      "bytes": 187600,
+      "sha256": "9fead5582b7489c9b6131545d8a760d8499585f58f60cf7381c9eed734fb757e",
+      "key": "v1/9fead5582b7489c9b6131545d8a760d8499585f58f60cf7381c9eed734fb757e/fonts/HuiwenMincho-c10.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9fead5582b7489c9b6131545d8a760d8499585f58f60cf7381c9eed734fb757e/fonts/HuiwenMincho-c10.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c11.woff2",
+      "bytes": 213052,
+      "sha256": "45180d4420b80b062e50132462dd1e98c638187d4abb3ccd5ee65f66fb7d60af",
+      "key": "v1/45180d4420b80b062e50132462dd1e98c638187d4abb3ccd5ee65f66fb7d60af/fonts/HuiwenMincho-c11.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/45180d4420b80b062e50132462dd1e98c638187d4abb3ccd5ee65f66fb7d60af/fonts/HuiwenMincho-c11.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c12.woff2",
+      "bytes": 218296,
+      "sha256": "00ef34b9e096db2e1650e51daae6e8a4bc98aff418cfba23db42a017089159d7",
+      "key": "v1/00ef34b9e096db2e1650e51daae6e8a4bc98aff418cfba23db42a017089159d7/fonts/HuiwenMincho-c12.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/00ef34b9e096db2e1650e51daae6e8a4bc98aff418cfba23db42a017089159d7/fonts/HuiwenMincho-c12.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c13.woff2",
+      "bytes": 211696,
+      "sha256": "4fa003eaa317c1db4a94599d18fe0bf2265d4f91a54e319a2699ee684d0b7442",
+      "key": "v1/4fa003eaa317c1db4a94599d18fe0bf2265d4f91a54e319a2699ee684d0b7442/fonts/HuiwenMincho-c13.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/4fa003eaa317c1db4a94599d18fe0bf2265d4f91a54e319a2699ee684d0b7442/fonts/HuiwenMincho-c13.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c14.woff2",
+      "bytes": 192960,
+      "sha256": "1f5458826cc9bcf1eb19f0e34de5c0c462fdea6291a9f2fdb96a4264e8ff8425",
+      "key": "v1/1f5458826cc9bcf1eb19f0e34de5c0c462fdea6291a9f2fdb96a4264e8ff8425/fonts/HuiwenMincho-c14.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1f5458826cc9bcf1eb19f0e34de5c0c462fdea6291a9f2fdb96a4264e8ff8425/fonts/HuiwenMincho-c14.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c15.woff2",
+      "bytes": 206772,
+      "sha256": "6649c32197087cca484fdfe3caf53d0ca8d2847a479c824da00d04d5bea939da",
+      "key": "v1/6649c32197087cca484fdfe3caf53d0ca8d2847a479c824da00d04d5bea939da/fonts/HuiwenMincho-c15.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/6649c32197087cca484fdfe3caf53d0ca8d2847a479c824da00d04d5bea939da/fonts/HuiwenMincho-c15.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c16.woff2",
+      "bytes": 211584,
+      "sha256": "121220bd28e6c532198705d844e2b0cd6ca81da0ea0ad73f40479ba129c1cbf5",
+      "key": "v1/121220bd28e6c532198705d844e2b0cd6ca81da0ea0ad73f40479ba129c1cbf5/fonts/HuiwenMincho-c16.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/121220bd28e6c532198705d844e2b0cd6ca81da0ea0ad73f40479ba129c1cbf5/fonts/HuiwenMincho-c16.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c17.woff2",
+      "bytes": 208584,
+      "sha256": "38abf46e76a87f0103e6956b1856fcd0df3b42a34713ad273b18554fdaa7ae1a",
+      "key": "v1/38abf46e76a87f0103e6956b1856fcd0df3b42a34713ad273b18554fdaa7ae1a/fonts/HuiwenMincho-c17.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/38abf46e76a87f0103e6956b1856fcd0df3b42a34713ad273b18554fdaa7ae1a/fonts/HuiwenMincho-c17.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c18.woff2",
+      "bytes": 194392,
+      "sha256": "f8c514b2ea13ccf03f79f75ac7259938f594d1d6233d1746eef4042d350c204e",
+      "key": "v1/f8c514b2ea13ccf03f79f75ac7259938f594d1d6233d1746eef4042d350c204e/fonts/HuiwenMincho-c18.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/f8c514b2ea13ccf03f79f75ac7259938f594d1d6233d1746eef4042d350c204e/fonts/HuiwenMincho-c18.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c19.woff2",
+      "bytes": 224512,
+      "sha256": "d52e6fb54f4a6a71de193719f8605176226913c6fa13d461fddba18c1ca98fd5",
+      "key": "v1/d52e6fb54f4a6a71de193719f8605176226913c6fa13d461fddba18c1ca98fd5/fonts/HuiwenMincho-c19.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/d52e6fb54f4a6a71de193719f8605176226913c6fa13d461fddba18c1ca98fd5/fonts/HuiwenMincho-c19.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c20.woff2",
+      "bytes": 220288,
+      "sha256": "400e66e3abd95624c8215ee1c7cd194f24c81833991838a9778b121e0dc4997d",
+      "key": "v1/400e66e3abd95624c8215ee1c7cd194f24c81833991838a9778b121e0dc4997d/fonts/HuiwenMincho-c20.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/400e66e3abd95624c8215ee1c7cd194f24c81833991838a9778b121e0dc4997d/fonts/HuiwenMincho-c20.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c21.woff2",
+      "bytes": 198648,
+      "sha256": "397beb9d06d643aa847ca59d12abfe6d65a5e8c34164c9663b3e78a9ed28a718",
+      "key": "v1/397beb9d06d643aa847ca59d12abfe6d65a5e8c34164c9663b3e78a9ed28a718/fonts/HuiwenMincho-c21.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/397beb9d06d643aa847ca59d12abfe6d65a5e8c34164c9663b3e78a9ed28a718/fonts/HuiwenMincho-c21.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c22.woff2",
+      "bytes": 207572,
+      "sha256": "d21062ebc7cdb29b938a065e1dae39ed7304a388c4638ff0f55a6b53db8e3273",
+      "key": "v1/d21062ebc7cdb29b938a065e1dae39ed7304a388c4638ff0f55a6b53db8e3273/fonts/HuiwenMincho-c22.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/d21062ebc7cdb29b938a065e1dae39ed7304a388c4638ff0f55a6b53db8e3273/fonts/HuiwenMincho-c22.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c23.woff2",
+      "bytes": 209616,
+      "sha256": "f17a3e1786d70f00879d7b441983a2f32c39ae3277f9876de160b5df0a825f51",
+      "key": "v1/f17a3e1786d70f00879d7b441983a2f32c39ae3277f9876de160b5df0a825f51/fonts/HuiwenMincho-c23.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/f17a3e1786d70f00879d7b441983a2f32c39ae3277f9876de160b5df0a825f51/fonts/HuiwenMincho-c23.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c24.woff2",
+      "bytes": 205124,
+      "sha256": "1a26157d7972e2572bc7a6e1ca8e541e52d2a05e860d98bc6c4d3825a2ea8e3a",
+      "key": "v1/1a26157d7972e2572bc7a6e1ca8e541e52d2a05e860d98bc6c4d3825a2ea8e3a/fonts/HuiwenMincho-c24.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1a26157d7972e2572bc7a6e1ca8e541e52d2a05e860d98bc6c4d3825a2ea8e3a/fonts/HuiwenMincho-c24.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c25.woff2",
+      "bytes": 203060,
+      "sha256": "38e9868cc66a75168fd9cb7ce08f920f8f9e1c3ad2be9df2a086fe3a73847ba8",
+      "key": "v1/38e9868cc66a75168fd9cb7ce08f920f8f9e1c3ad2be9df2a086fe3a73847ba8/fonts/HuiwenMincho-c25.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/38e9868cc66a75168fd9cb7ce08f920f8f9e1c3ad2be9df2a086fe3a73847ba8/fonts/HuiwenMincho-c25.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c26.woff2",
+      "bytes": 216560,
+      "sha256": "c672a6bc67782a99eb0e551aceff642f397c8b15ef260582f764b6c59cd3e116",
+      "key": "v1/c672a6bc67782a99eb0e551aceff642f397c8b15ef260582f764b6c59cd3e116/fonts/HuiwenMincho-c26.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/c672a6bc67782a99eb0e551aceff642f397c8b15ef260582f764b6c59cd3e116/fonts/HuiwenMincho-c26.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c27.woff2",
+      "bytes": 227772,
+      "sha256": "60ba393b3bb6a5f4adedd867d1b0972e65a240959ab238cfe36586850d7c1d13",
+      "key": "v1/60ba393b3bb6a5f4adedd867d1b0972e65a240959ab238cfe36586850d7c1d13/fonts/HuiwenMincho-c27.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/60ba393b3bb6a5f4adedd867d1b0972e65a240959ab238cfe36586850d7c1d13/fonts/HuiwenMincho-c27.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c28.woff2",
+      "bytes": 224216,
+      "sha256": "155628a6db0fc79fdaa321ba294be06f1f36d4ad516c730fd9ed88f7c7d86e5a",
+      "key": "v1/155628a6db0fc79fdaa321ba294be06f1f36d4ad516c730fd9ed88f7c7d86e5a/fonts/HuiwenMincho-c28.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/155628a6db0fc79fdaa321ba294be06f1f36d4ad516c730fd9ed88f7c7d86e5a/fonts/HuiwenMincho-c28.woff2"
+    },
+    {
+      "source": "HuiwenMincho-c29.woff2",
+      "bytes": 164092,
+      "sha256": "1be3797be4ce39105ab51a1be1e0be57cad7188ba9e994ddeb0c477edde7547e",
+      "key": "v1/1be3797be4ce39105ab51a1be1e0be57cad7188ba9e994ddeb0c477edde7547e/fonts/HuiwenMincho-c29.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1be3797be4ce39105ab51a1be1e0be57cad7188ba9e994ddeb0c477edde7547e/fonts/HuiwenMincho-c29.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w01.woff2",
+      "bytes": 73356,
+      "sha256": "d184339a9fd27a58e82920c500706829279319a41ce695ef8beaf31587232b60",
+      "key": "v1/d184339a9fd27a58e82920c500706829279319a41ce695ef8beaf31587232b60/fonts/HuiwenMincho-w01.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/d184339a9fd27a58e82920c500706829279319a41ce695ef8beaf31587232b60/fonts/HuiwenMincho-w01.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w02.woff2",
+      "bytes": 75792,
+      "sha256": "6671904fae82ddc29773acf42866b8b99b9238f3b0a6c574fc79ff9f28d35bec",
+      "key": "v1/6671904fae82ddc29773acf42866b8b99b9238f3b0a6c574fc79ff9f28d35bec/fonts/HuiwenMincho-w02.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/6671904fae82ddc29773acf42866b8b99b9238f3b0a6c574fc79ff9f28d35bec/fonts/HuiwenMincho-w02.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w03.woff2",
+      "bytes": 73388,
+      "sha256": "d7fe18f3ec1f1cdf563174f5d57ef244e7f92f0191a3704206b00b0481391612",
+      "key": "v1/d7fe18f3ec1f1cdf563174f5d57ef244e7f92f0191a3704206b00b0481391612/fonts/HuiwenMincho-w03.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/d7fe18f3ec1f1cdf563174f5d57ef244e7f92f0191a3704206b00b0481391612/fonts/HuiwenMincho-w03.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w04.woff2",
+      "bytes": 73200,
+      "sha256": "8392b5f4067f5e03e2eda5c51cdca9c31998fbd8c9d4a91f2d47ffe6b45d2762",
+      "key": "v1/8392b5f4067f5e03e2eda5c51cdca9c31998fbd8c9d4a91f2d47ffe6b45d2762/fonts/HuiwenMincho-w04.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/8392b5f4067f5e03e2eda5c51cdca9c31998fbd8c9d4a91f2d47ffe6b45d2762/fonts/HuiwenMincho-w04.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w05.woff2",
+      "bytes": 70648,
+      "sha256": "1abb99c47cf2b7032ef18c3665ad3e26232ba06f041244c33f7b9d73f49d88f1",
+      "key": "v1/1abb99c47cf2b7032ef18c3665ad3e26232ba06f041244c33f7b9d73f49d88f1/fonts/HuiwenMincho-w05.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1abb99c47cf2b7032ef18c3665ad3e26232ba06f041244c33f7b9d73f49d88f1/fonts/HuiwenMincho-w05.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w06.woff2",
+      "bytes": 75436,
+      "sha256": "841521fb5f38d16ac1aca5ecf2cfc9e446fcbee2699cc24e24397eab1570cc65",
+      "key": "v1/841521fb5f38d16ac1aca5ecf2cfc9e446fcbee2699cc24e24397eab1570cc65/fonts/HuiwenMincho-w06.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/841521fb5f38d16ac1aca5ecf2cfc9e446fcbee2699cc24e24397eab1570cc65/fonts/HuiwenMincho-w06.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w07.woff2",
+      "bytes": 68280,
+      "sha256": "6b2f40c9406628e6faec592438ae5a70a320055f1d0b03a76f9976c4714425fb",
+      "key": "v1/6b2f40c9406628e6faec592438ae5a70a320055f1d0b03a76f9976c4714425fb/fonts/HuiwenMincho-w07.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/6b2f40c9406628e6faec592438ae5a70a320055f1d0b03a76f9976c4714425fb/fonts/HuiwenMincho-w07.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w08.woff2",
+      "bytes": 73964,
+      "sha256": "9edb500aabf3b3b7c5754a0ffa5628e75e144f543d04be9779bd207b8cddbba3",
+      "key": "v1/9edb500aabf3b3b7c5754a0ffa5628e75e144f543d04be9779bd207b8cddbba3/fonts/HuiwenMincho-w08.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9edb500aabf3b3b7c5754a0ffa5628e75e144f543d04be9779bd207b8cddbba3/fonts/HuiwenMincho-w08.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w09.woff2",
+      "bytes": 75436,
+      "sha256": "92aaebb5e45d846cb2d5d4ed6d62c5c8865b8a9152c29da5c5445c12e2de8400",
+      "key": "v1/92aaebb5e45d846cb2d5d4ed6d62c5c8865b8a9152c29da5c5445c12e2de8400/fonts/HuiwenMincho-w09.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/92aaebb5e45d846cb2d5d4ed6d62c5c8865b8a9152c29da5c5445c12e2de8400/fonts/HuiwenMincho-w09.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w10.woff2",
+      "bytes": 71824,
+      "sha256": "13254103aea318d8087bf8fff5ced42ad8c575850de7ae77ee70c12eeda0c8b2",
+      "key": "v1/13254103aea318d8087bf8fff5ced42ad8c575850de7ae77ee70c12eeda0c8b2/fonts/HuiwenMincho-w10.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/13254103aea318d8087bf8fff5ced42ad8c575850de7ae77ee70c12eeda0c8b2/fonts/HuiwenMincho-w10.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w11.woff2",
+      "bytes": 71584,
+      "sha256": "e3d458df8ebdbda2683942028d377a302d8f73c1dcb1a97d6c4a80a21ed76b64",
+      "key": "v1/e3d458df8ebdbda2683942028d377a302d8f73c1dcb1a97d6c4a80a21ed76b64/fonts/HuiwenMincho-w11.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/e3d458df8ebdbda2683942028d377a302d8f73c1dcb1a97d6c4a80a21ed76b64/fonts/HuiwenMincho-w11.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w12.woff2",
+      "bytes": 73144,
+      "sha256": "61618aa4148c352908d75d10914cff1aa9cafe9b67139effb0bda81b41767dd6",
+      "key": "v1/61618aa4148c352908d75d10914cff1aa9cafe9b67139effb0bda81b41767dd6/fonts/HuiwenMincho-w12.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/61618aa4148c352908d75d10914cff1aa9cafe9b67139effb0bda81b41767dd6/fonts/HuiwenMincho-w12.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w13.woff2",
+      "bytes": 75844,
+      "sha256": "4789963f1704bde68a7bf4fa6af1725e4e70d4d2547e0c0e3f6a6eec2497fce4",
+      "key": "v1/4789963f1704bde68a7bf4fa6af1725e4e70d4d2547e0c0e3f6a6eec2497fce4/fonts/HuiwenMincho-w13.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/4789963f1704bde68a7bf4fa6af1725e4e70d4d2547e0c0e3f6a6eec2497fce4/fonts/HuiwenMincho-w13.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w14.woff2",
+      "bytes": 73288,
+      "sha256": "d36e39d69b1cafcf5036f5b6806ba0afc835d3b26414afa830a76625310637fc",
+      "key": "v1/d36e39d69b1cafcf5036f5b6806ba0afc835d3b26414afa830a76625310637fc/fonts/HuiwenMincho-w14.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/d36e39d69b1cafcf5036f5b6806ba0afc835d3b26414afa830a76625310637fc/fonts/HuiwenMincho-w14.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w15.woff2",
+      "bytes": 71296,
+      "sha256": "6260a037811ebe1e7d5879c6ec7c62fb5696fe1f1c06338c11acd87667ece3d9",
+      "key": "v1/6260a037811ebe1e7d5879c6ec7c62fb5696fe1f1c06338c11acd87667ece3d9/fonts/HuiwenMincho-w15.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/6260a037811ebe1e7d5879c6ec7c62fb5696fe1f1c06338c11acd87667ece3d9/fonts/HuiwenMincho-w15.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w16.woff2",
+      "bytes": 72568,
+      "sha256": "60623dea679e21570813e1f5454545a7eb8bb0bd129549109377bffebda4eb1e",
+      "key": "v1/60623dea679e21570813e1f5454545a7eb8bb0bd129549109377bffebda4eb1e/fonts/HuiwenMincho-w16.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/60623dea679e21570813e1f5454545a7eb8bb0bd129549109377bffebda4eb1e/fonts/HuiwenMincho-w16.woff2"
+    },
+    {
+      "source": "HuiwenMincho-w17.woff2",
+      "bytes": 72964,
+      "sha256": "cf6fc370b4a2e5af37ed9334556d5bcb4acb47b39ee96590a7e9ef3d1ea249c6",
+      "key": "v1/cf6fc370b4a2e5af37ed9334556d5bcb4acb47b39ee96590a7e9ef3d1ea249c6/fonts/HuiwenMincho-w17.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/cf6fc370b4a2e5af37ed9334556d5bcb4acb47b39ee96590a7e9ef3d1ea249c6/fonts/HuiwenMincho-w17.woff2"
+    },
+    {
+      "source": "HuiwenMincho-sym.woff2",
+      "bytes": 89160,
+      "sha256": "1da76568dd5f0a5558f79692ba57bfc4253e83121525a310117d60f7cf3c1a5c",
+      "key": "v1/1da76568dd5f0a5558f79692ba57bfc4253e83121525a310117d60f7cf3c1a5c/fonts/HuiwenMincho-sym.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1da76568dd5f0a5558f79692ba57bfc4253e83121525a310117d60f7cf3c1a5c/fonts/HuiwenMincho-sym.woff2"
+    },
+    {
+      "source": "HuiwenMincho-kana.woff2",
+      "bytes": 41492,
+      "sha256": "4c93ada654799b043e0bc503b60709a05f6401a75f933046144a8a19106aa91e",
+      "key": "v1/4c93ada654799b043e0bc503b60709a05f6401a75f933046144a8a19106aa91e/fonts/HuiwenMincho-kana.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/4c93ada654799b043e0bc503b60709a05f6401a75f933046144a8a19106aa91e/fonts/HuiwenMincho-kana.woff2"
+    },
+    {
+      "source": "HuiwenMincho-latinx.woff2",
+      "bytes": 37428,
+      "sha256": "942d404b647d982b9ec43d9c76ee214ebf3a5cf3a799d2ff8096bc69291b6e47",
+      "key": "v1/942d404b647d982b9ec43d9c76ee214ebf3a5cf3a799d2ff8096bc69291b6e47/fonts/HuiwenMincho-latinx.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/942d404b647d982b9ec43d9c76ee214ebf3a5cf3a799d2ff8096bc69291b6e47/fonts/HuiwenMincho-latinx.woff2"
     },
     {
       "source": "HuiwenMincho-core-subset.woff2",
-      "bytes": 2354456,
-      "sha256": "33f0f70f084740309514955574965090a52aa4158c9e92c914815648df54476b",
-      "key": "v1/33f0f70f084740309514955574965090a52aa4158c9e92c914815648df54476b/fonts/HuiwenMincho-core-subset.woff2",
-      "url": "https://assets.phenomcanvas.com/v1/33f0f70f084740309514955574965090a52aa4158c9e92c914815648df54476b/fonts/HuiwenMincho-core-subset.woff2"
+      "bytes": 1066572,
+      "sha256": "9f687658a825cdd6a3f978abd1a13380adc14c769c937ee0f0724a4d5558d6c0",
+      "key": "v1/9f687658a825cdd6a3f978abd1a13380adc14c769c937ee0f0724a4d5558d6c0/fonts/HuiwenMincho-core-subset.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9f687658a825cdd6a3f978abd1a13380adc14c769c937ee0f0724a4d5558d6c0/fonts/HuiwenMincho-core-subset.woff2"
     },
     {
-      "source": "ChironSungHK-fallback-subset.woff2",
-      "bytes": 3384260,
-      "sha256": "3baf1e875ce1fac82a60905c8abaa14fd251a8b9de47d74b9cf9ec3fbaef6ea9",
-      "key": "v1/3baf1e875ce1fac82a60905c8abaa14fd251a8b9de47d74b9cf9ec3fbaef6ea9/fonts/ChironSungHK-fallback-subset.woff2",
-      "url": "https://assets.phenomcanvas.com/v1/3baf1e875ce1fac82a60905c8abaa14fd251a8b9de47d74b9cf9ec3fbaef6ea9/fonts/ChironSungHK-fallback-subset.woff2"
+      "source": "ChironSungHK-c01.woff2",
+      "bytes": 104152,
+      "sha256": "470fcfeba5faa9eb173e695dd0c11cb785e2502347bb222602d1b89004d649ca",
+      "key": "v1/470fcfeba5faa9eb173e695dd0c11cb785e2502347bb222602d1b89004d649ca/fonts/ChironSungHK-c01.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/470fcfeba5faa9eb173e695dd0c11cb785e2502347bb222602d1b89004d649ca/fonts/ChironSungHK-c01.woff2"
+    },
+    {
+      "source": "ChironSungHK-c02.woff2",
+      "bytes": 203984,
+      "sha256": "cfb2c17b5c4c0324fe5c40c32451dfdf087d8e71654e2ff3aba962b7c4420412",
+      "key": "v1/cfb2c17b5c4c0324fe5c40c32451dfdf087d8e71654e2ff3aba962b7c4420412/fonts/ChironSungHK-c02.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/cfb2c17b5c4c0324fe5c40c32451dfdf087d8e71654e2ff3aba962b7c4420412/fonts/ChironSungHK-c02.woff2"
+    },
+    {
+      "source": "ChironSungHK-c03.woff2",
+      "bytes": 212720,
+      "sha256": "90ed289a76e6d7d59b54d3155e2c6fc808561c62ddc426f05532c4ed6de6fa8a",
+      "key": "v1/90ed289a76e6d7d59b54d3155e2c6fc808561c62ddc426f05532c4ed6de6fa8a/fonts/ChironSungHK-c03.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/90ed289a76e6d7d59b54d3155e2c6fc808561c62ddc426f05532c4ed6de6fa8a/fonts/ChironSungHK-c03.woff2"
+    },
+    {
+      "source": "ChironSungHK-c04.woff2",
+      "bytes": 221068,
+      "sha256": "a9060b73e1ca3515ff9c843eb2af2602174a63baceaa02d1ce91719baa3bd17d",
+      "key": "v1/a9060b73e1ca3515ff9c843eb2af2602174a63baceaa02d1ce91719baa3bd17d/fonts/ChironSungHK-c04.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/a9060b73e1ca3515ff9c843eb2af2602174a63baceaa02d1ce91719baa3bd17d/fonts/ChironSungHK-c04.woff2"
+    },
+    {
+      "source": "ChironSungHK-c05.woff2",
+      "bytes": 225380,
+      "sha256": "cb249d39256d937e9c13232f4bf878fcc6fb1fdf1125ee7fe4d33f524125835b",
+      "key": "v1/cb249d39256d937e9c13232f4bf878fcc6fb1fdf1125ee7fe4d33f524125835b/fonts/ChironSungHK-c05.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/cb249d39256d937e9c13232f4bf878fcc6fb1fdf1125ee7fe4d33f524125835b/fonts/ChironSungHK-c05.woff2"
+    },
+    {
+      "source": "ChironSungHK-c06.woff2",
+      "bytes": 224248,
+      "sha256": "9f938aa22ee13b2abb3ce73f5bb139886b862c49b67a9e9f859dec5093e3ef4a",
+      "key": "v1/9f938aa22ee13b2abb3ce73f5bb139886b862c49b67a9e9f859dec5093e3ef4a/fonts/ChironSungHK-c06.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9f938aa22ee13b2abb3ce73f5bb139886b862c49b67a9e9f859dec5093e3ef4a/fonts/ChironSungHK-c06.woff2"
+    },
+    {
+      "source": "ChironSungHK-c07.woff2",
+      "bytes": 243888,
+      "sha256": "71c15056d3fd73f57e328c1d79fde0d7e47a67e881488d79376c05efae97cdc9",
+      "key": "v1/71c15056d3fd73f57e328c1d79fde0d7e47a67e881488d79376c05efae97cdc9/fonts/ChironSungHK-c07.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/71c15056d3fd73f57e328c1d79fde0d7e47a67e881488d79376c05efae97cdc9/fonts/ChironSungHK-c07.woff2"
+    },
+    {
+      "source": "ChironSungHK-c08.woff2",
+      "bytes": 211852,
+      "sha256": "63f6917bd81d07092a88a466ed9178dc0980ead0bbade91676b920166630c604",
+      "key": "v1/63f6917bd81d07092a88a466ed9178dc0980ead0bbade91676b920166630c604/fonts/ChironSungHK-c08.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/63f6917bd81d07092a88a466ed9178dc0980ead0bbade91676b920166630c604/fonts/ChironSungHK-c08.woff2"
+    },
+    {
+      "source": "ChironSungHK-c09.woff2",
+      "bytes": 211108,
+      "sha256": "8b67a1568ea07fb2a7dd757fa96b6401a8700951f27e50ffe3175cb01b7cbf2b",
+      "key": "v1/8b67a1568ea07fb2a7dd757fa96b6401a8700951f27e50ffe3175cb01b7cbf2b/fonts/ChironSungHK-c09.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/8b67a1568ea07fb2a7dd757fa96b6401a8700951f27e50ffe3175cb01b7cbf2b/fonts/ChironSungHK-c09.woff2"
+    },
+    {
+      "source": "ChironSungHK-c10.woff2",
+      "bytes": 214612,
+      "sha256": "d63555b45fbe7022854c3392093c3a744e1c6c5303b5f532277813a7a83c294a",
+      "key": "v1/d63555b45fbe7022854c3392093c3a744e1c6c5303b5f532277813a7a83c294a/fonts/ChironSungHK-c10.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/d63555b45fbe7022854c3392093c3a744e1c6c5303b5f532277813a7a83c294a/fonts/ChironSungHK-c10.woff2"
+    },
+    {
+      "source": "ChironSungHK-c11.woff2",
+      "bytes": 217520,
+      "sha256": "8cb6be26bc92ea62fe8d16b8ce00f617fecf2ab5f34391e379644045e55556db",
+      "key": "v1/8cb6be26bc92ea62fe8d16b8ce00f617fecf2ab5f34391e379644045e55556db/fonts/ChironSungHK-c11.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/8cb6be26bc92ea62fe8d16b8ce00f617fecf2ab5f34391e379644045e55556db/fonts/ChironSungHK-c11.woff2"
+    },
+    {
+      "source": "ChironSungHK-c12.woff2",
+      "bytes": 235996,
+      "sha256": "9ede43f786794c0ff9b552ef4cfe8e6b60596d8d4a30b5144aa79c4cfc1f98e2",
+      "key": "v1/9ede43f786794c0ff9b552ef4cfe8e6b60596d8d4a30b5144aa79c4cfc1f98e2/fonts/ChironSungHK-c12.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9ede43f786794c0ff9b552ef4cfe8e6b60596d8d4a30b5144aa79c4cfc1f98e2/fonts/ChironSungHK-c12.woff2"
+    },
+    {
+      "source": "ChironSungHK-c13.woff2",
+      "bytes": 235048,
+      "sha256": "9501e68d84edc635e0f4bd79ead6edaa2c585a8ea943884ddac6147966341cb0",
+      "key": "v1/9501e68d84edc635e0f4bd79ead6edaa2c585a8ea943884ddac6147966341cb0/fonts/ChironSungHK-c13.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9501e68d84edc635e0f4bd79ead6edaa2c585a8ea943884ddac6147966341cb0/fonts/ChironSungHK-c13.woff2"
+    },
+    {
+      "source": "ChironSungHK-c14.woff2",
+      "bytes": 226968,
+      "sha256": "c9fd620d860ba32a60e959729f3367765049669c7815c20382cd038203e907db",
+      "key": "v1/c9fd620d860ba32a60e959729f3367765049669c7815c20382cd038203e907db/fonts/ChironSungHK-c14.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/c9fd620d860ba32a60e959729f3367765049669c7815c20382cd038203e907db/fonts/ChironSungHK-c14.woff2"
+    },
+    {
+      "source": "ChironSungHK-c15.woff2",
+      "bytes": 225596,
+      "sha256": "dd3d6b96ea48872518ad2aabd0f643f5e45108de8e77272803fc71e92fb5ef63",
+      "key": "v1/dd3d6b96ea48872518ad2aabd0f643f5e45108de8e77272803fc71e92fb5ef63/fonts/ChironSungHK-c15.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/dd3d6b96ea48872518ad2aabd0f643f5e45108de8e77272803fc71e92fb5ef63/fonts/ChironSungHK-c15.woff2"
+    },
+    {
+      "source": "ChironSungHK-c16.woff2",
+      "bytes": 260924,
+      "sha256": "66dd3a79d77d775b9bd1e05842252f6ebde50ac52ff18961f5f65946d0ad91ee",
+      "key": "v1/66dd3a79d77d775b9bd1e05842252f6ebde50ac52ff18961f5f65946d0ad91ee/fonts/ChironSungHK-c16.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/66dd3a79d77d775b9bd1e05842252f6ebde50ac52ff18961f5f65946d0ad91ee/fonts/ChironSungHK-c16.woff2"
+    },
+    {
+      "source": "ChironSungHK-c17.woff2",
+      "bytes": 197316,
+      "sha256": "70e04f8897fe79b3c0a52e1e44af44f8cbfe615d6867df95075b76226f0e6c85",
+      "key": "v1/70e04f8897fe79b3c0a52e1e44af44f8cbfe615d6867df95075b76226f0e6c85/fonts/ChironSungHK-c17.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/70e04f8897fe79b3c0a52e1e44af44f8cbfe615d6867df95075b76226f0e6c85/fonts/ChironSungHK-c17.woff2"
+    },
+    {
+      "source": "ChironSungHK-w01.woff2",
+      "bytes": 10624,
+      "sha256": "402f5ecfe2144d2e543a5dc8ef8112591a428a114f45d932782e3a70751a9b91",
+      "key": "v1/402f5ecfe2144d2e543a5dc8ef8112591a428a114f45d932782e3a70751a9b91/fonts/ChironSungHK-w01.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/402f5ecfe2144d2e543a5dc8ef8112591a428a114f45d932782e3a70751a9b91/fonts/ChironSungHK-w01.woff2"
+    },
+    {
+      "source": "ChironSungHK-w02.woff2",
+      "bytes": 14264,
+      "sha256": "df153635fcb6c521cf8f35effbc1358795b0d96cb883b93564dfed2996c95199",
+      "key": "v1/df153635fcb6c521cf8f35effbc1358795b0d96cb883b93564dfed2996c95199/fonts/ChironSungHK-w02.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/df153635fcb6c521cf8f35effbc1358795b0d96cb883b93564dfed2996c95199/fonts/ChironSungHK-w02.woff2"
+    },
+    {
+      "source": "ChironSungHK-w03.woff2",
+      "bytes": 12352,
+      "sha256": "9b8c9c65a02fa369211a3cd93eca4032f0969910d646f3556adb6db22ff055a0",
+      "key": "v1/9b8c9c65a02fa369211a3cd93eca4032f0969910d646f3556adb6db22ff055a0/fonts/ChironSungHK-w03.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9b8c9c65a02fa369211a3cd93eca4032f0969910d646f3556adb6db22ff055a0/fonts/ChironSungHK-w03.woff2"
+    },
+    {
+      "source": "ChironSungHK-w04.woff2",
+      "bytes": 12216,
+      "sha256": "9bc0e2790ff2032da42e62958279af4ded52c5b8326d152bdc8df82f350199dd",
+      "key": "v1/9bc0e2790ff2032da42e62958279af4ded52c5b8326d152bdc8df82f350199dd/fonts/ChironSungHK-w04.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/9bc0e2790ff2032da42e62958279af4ded52c5b8326d152bdc8df82f350199dd/fonts/ChironSungHK-w04.woff2"
+    },
+    {
+      "source": "ChironSungHK-w05.woff2",
+      "bytes": 13112,
+      "sha256": "24982f56ee2d76d5d97f6cea5513bf04a0296dbf0e754bd439a10f1164004be7",
+      "key": "v1/24982f56ee2d76d5d97f6cea5513bf04a0296dbf0e754bd439a10f1164004be7/fonts/ChironSungHK-w05.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/24982f56ee2d76d5d97f6cea5513bf04a0296dbf0e754bd439a10f1164004be7/fonts/ChironSungHK-w05.woff2"
+    },
+    {
+      "source": "ChironSungHK-w06.woff2",
+      "bytes": 14312,
+      "sha256": "b89fd0c6129467d6e2db344554cb1c7c29f737f4a630f9070aff7365caded17f",
+      "key": "v1/b89fd0c6129467d6e2db344554cb1c7c29f737f4a630f9070aff7365caded17f/fonts/ChironSungHK-w06.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/b89fd0c6129467d6e2db344554cb1c7c29f737f4a630f9070aff7365caded17f/fonts/ChironSungHK-w06.woff2"
+    },
+    {
+      "source": "ChironSungHK-w07.woff2",
+      "bytes": 3080,
+      "sha256": "a0ed8ccf84ba7e3e87a930b38bccbea193e7f6d6b3db6246eba2ac26c957c210",
+      "key": "v1/a0ed8ccf84ba7e3e87a930b38bccbea193e7f6d6b3db6246eba2ac26c957c210/fonts/ChironSungHK-w07.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/a0ed8ccf84ba7e3e87a930b38bccbea193e7f6d6b3db6246eba2ac26c957c210/fonts/ChironSungHK-w07.woff2"
+    },
+    {
+      "source": "ErikasFarbband-lower.woff2",
+      "bytes": 16408,
+      "sha256": "6a283df62b8fb4c3c08866ce1517962aeb911843a1427ca46ad499011402d986",
+      "key": "v1/6a283df62b8fb4c3c08866ce1517962aeb911843a1427ca46ad499011402d986/fonts/ErikasFarbband-lower.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/6a283df62b8fb4c3c08866ce1517962aeb911843a1427ca46ad499011402d986/fonts/ErikasFarbband-lower.woff2"
+    },
+    {
+      "source": "ErikasFarbband-upper.woff2",
+      "bytes": 22772,
+      "sha256": "1021ed06cfdb3a1befe5f6fe233f65e12c844a8ee3856ef0372b599c3ab72b53",
+      "key": "v1/1021ed06cfdb3a1befe5f6fe233f65e12c844a8ee3856ef0372b599c3ab72b53/fonts/ErikasFarbband-upper.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1021ed06cfdb3a1befe5f6fe233f65e12c844a8ee3856ef0372b599c3ab72b53/fonts/ErikasFarbband-upper.woff2"
+    },
+    {
+      "source": "ErikasFarbband-punct.woff2",
+      "bytes": 20604,
+      "sha256": "1ac110a54f845aa05c8f8df11fe4f5ddd13143b49ac29925797f314e7ec9ae0b",
+      "key": "v1/1ac110a54f845aa05c8f8df11fe4f5ddd13143b49ac29925797f314e7ec9ae0b/fonts/ErikasFarbband-punct.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1ac110a54f845aa05c8f8df11fe4f5ddd13143b49ac29925797f314e7ec9ae0b/fonts/ErikasFarbband-punct.woff2"
+    },
+    {
+      "source": "ErikasFarbband-rest.woff2",
+      "bytes": 59680,
+      "sha256": "078a1b03b5cadb4dff9491523880d646f8e7c7d92aa7c6099c276d7085e7bbc6",
+      "key": "v1/078a1b03b5cadb4dff9491523880d646f8e7c7d92aa7c6099c276d7085e7bbc6/fonts/ErikasFarbband-rest.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/078a1b03b5cadb4dff9491523880d646f8e7c7d92aa7c6099c276d7085e7bbc6/fonts/ErikasFarbband-rest.woff2"
+    },
+    {
+      "source": "ErikasFarbband-Bold-lower.woff2",
+      "bytes": 25508,
+      "sha256": "2ab4b749d95bbf3fc3c8ca06bc7a4d0a46fc59caf84545ec15683a1a3ac3284d",
+      "key": "v1/2ab4b749d95bbf3fc3c8ca06bc7a4d0a46fc59caf84545ec15683a1a3ac3284d/fonts/ErikasFarbband-Bold-lower.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/2ab4b749d95bbf3fc3c8ca06bc7a4d0a46fc59caf84545ec15683a1a3ac3284d/fonts/ErikasFarbband-Bold-lower.woff2"
+    },
+    {
+      "source": "ErikasFarbband-Bold-upper.woff2",
+      "bytes": 31104,
+      "sha256": "59e2c4f89a151e432a6b2545b243ba83039b449e02ebf70a1c9cc95f44bddba0",
+      "key": "v1/59e2c4f89a151e432a6b2545b243ba83039b449e02ebf70a1c9cc95f44bddba0/fonts/ErikasFarbband-Bold-upper.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/59e2c4f89a151e432a6b2545b243ba83039b449e02ebf70a1c9cc95f44bddba0/fonts/ErikasFarbband-Bold-upper.woff2"
+    },
+    {
+      "source": "ErikasFarbband-Bold-punct.woff2",
+      "bytes": 33408,
+      "sha256": "1043e59654567a04fc1d8a0f562545fc6dbad1668f2b7c657afe1288beec0e36",
+      "key": "v1/1043e59654567a04fc1d8a0f562545fc6dbad1668f2b7c657afe1288beec0e36/fonts/ErikasFarbband-Bold-punct.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/1043e59654567a04fc1d8a0f562545fc6dbad1668f2b7c657afe1288beec0e36/fonts/ErikasFarbband-Bold-punct.woff2"
+    },
+    {
+      "source": "ErikasFarbband-Bold-rest.woff2",
+      "bytes": 130288,
+      "sha256": "0425fcf985581d0f85e3bffddad34230234ce7301fecb7ac24b18c1644dd7853",
+      "key": "v1/0425fcf985581d0f85e3bffddad34230234ce7301fecb7ac24b18c1644dd7853/fonts/ErikasFarbband-Bold-rest.woff2",
+      "url": "https://assets.phenomcanvas.com/v1/0425fcf985581d0f85e3bffddad34230234ce7301fecb7ac24b18c1644dd7853/fonts/ErikasFarbband-Bold-rest.woff2"
     },
     {
       "source": "HuiwenMincho-anglebrackets.woff2",
@@ -28,20 +581,6 @@
       "sha256": "3b58a56f0e1b9ce92fdb7bf8de6487991d62d7efcdd9d5ae5908c95bd9369046",
       "key": "v1/3b58a56f0e1b9ce92fdb7bf8de6487991d62d7efcdd9d5ae5908c95bd9369046/fonts/HuiwenMincho-anglebrackets.woff2",
       "url": "https://assets.phenomcanvas.com/v1/3b58a56f0e1b9ce92fdb7bf8de6487991d62d7efcdd9d5ae5908c95bd9369046/fonts/HuiwenMincho-anglebrackets.woff2"
-    },
-    {
-      "source": "ErikasFarbband-subset.woff2",
-      "bytes": 465008,
-      "sha256": "2f7ae9be33e65072ea95429e7d729c6972f977aec6b853d182061edb3953c323",
-      "key": "v1/2f7ae9be33e65072ea95429e7d729c6972f977aec6b853d182061edb3953c323/fonts/ErikasFarbband-subset.woff2",
-      "url": "https://assets.phenomcanvas.com/v1/2f7ae9be33e65072ea95429e7d729c6972f977aec6b853d182061edb3953c323/fonts/ErikasFarbband-subset.woff2"
-    },
-    {
-      "source": "ErikasFarbband-Bold-subset.woff2",
-      "bytes": 730104,
-      "sha256": "0a15e1d0ad1480fb79cefb6cada33ee06a1f559d8dc50617f0d2ba64c9d661d3",
-      "key": "v1/0a15e1d0ad1480fb79cefb6cada33ee06a1f559d8dc50617f0d2ba64c9d661d3/fonts/ErikasFarbband-Bold-subset.woff2",
-      "url": "https://assets.phenomcanvas.com/v1/0a15e1d0ad1480fb79cefb6cada33ee06a1f559d8dc50617f0d2ba64c9d661d3/fonts/ErikasFarbband-Bold-subset.woff2"
     },
     {
       "source": "RadioNewsman-subset.woff2",
