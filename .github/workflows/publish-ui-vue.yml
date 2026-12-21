@@ -29,18 +29,16 @@ jobs:
           version=$(node -p "require('./packages/vue/package.json').version")
           [[ "$GITHUB_REF_NAME" == "ui-vue-v$version" ]] || { echo "tag $GITHUB_REF_NAME 與 package.json 版本 $version 不符"; exit 1; }
 
-      - name: Install package dependencies
+      - name: Install and typecheck package
         working-directory: packages/vue
-        run: npm ci
+        run: |
+          npm ci
+          npm run typecheck
 
       - name: Root tests
         run: |
           npm ci
           node --test tests/*.test.mjs
-
-      - name: Typecheck package
-        working-directory: packages/vue
-        run: npm run typecheck
 
       - name: Publish
         working-directory: packages/vue
