@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "站群共用：只升 @phenomcanvas/ui-vue，其他依賴一律不開 PR；通過該倉的 PR 檢查後自動合併。",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["npm"],
+  "dependencyDashboard": false,
+  "schedule": ["at any time"],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 3,
+  "rangeStrategy": "bump",
+  "packageRules": [
+    {
+      "description": "不是 ui-vue 的依賴全部關閉",
+      "matchPackageNames": ["!@phenomcanvas/ui-vue"],
+      "enabled": false
+    },
+    {
+      "description": "ui-vue 升版：檢查全過就自動合併，合併不等於上線，上線仍走 phenom-ops 的預覽與正式 workflow",
+      "matchPackageNames": ["@phenomcanvas/ui-vue"],
+      "automerge": true,
+      "automergeType": "pr",
+      "labels": ["ui-vue"]
+    }
+  ]
+}
