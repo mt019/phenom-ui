@@ -1,6 +1,6 @@
 {
   "name": "@phenomcanvas/ui-vue",
-  "version": "0.7.28",
+  "version": "0.7.29",
   "type": "module",
   "description": "Vue components and composables using the existing Phenom design sources",
   "license": "MIT",
