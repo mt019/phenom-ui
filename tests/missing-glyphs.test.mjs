@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as fontkit from 'fontkit';
 import { checkTable, checkTexts } from '../scripts/lib/missing-glyphs.mjs';
 
 const table = JSON.parse(readFileSync(new URL('../fonts/missing-glyphs.json', import.meta.url), 'utf8'));
 const cmap = (f) => new Set(fontkit.openSync(new URL(`../fonts/${f}`, import.meta.url).pathname).characterSet);
 const face = cmap(table.face);
-const base = new Set(['HuiwenMincho-core-subset.woff2', 'HuiwenMincho-ext-subset.woff2', 'ChironSungHK-fallback-subset.woff2'].flatMap((f) => [...cmap(f)]));
+const slices = readdirSync(new URL('../fonts/', import.meta.url)).filter((f) => /^HuiwenMincho-[cw]\d+\.woff2$/.test(f));
+const base = new Set(['HuiwenMincho-core-subset.woff2', ...slices, 'ChironSungHK-fallback-subset.woff2'].flatMap((f) => [...cmap(f)]));
 const covered = new Set([...base, ...face]);
 const clone = () => JSON.parse(JSON.stringify(table));
 

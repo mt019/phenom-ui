@@ -174,7 +174,7 @@ test('ensureManifestFonts：雜湊、位元組數、狀態碼、檔名、names�
 
 test('ensureManifestFonts：套件出貨的 manifest 列出子集檔，雜湊與網址格式正確', async () => {
   const manifest = JSON.parse(readFileSync(join(root, 'packages/vue/core/fonts/external-manifest.json'), 'utf8'));
-  for (const name of ['HuiwenMincho-core-subset.woff2', 'HuiwenMincho-ext-subset.woff2', 'ChironSungHK-fallback-subset.woff2', 'ErikasFarbband-subset.woff2', 'ErikasFarbband-Bold-subset.woff2']) {
+  for (const name of ['HuiwenMincho-core-subset.woff2', 'HuiwenMincho-c01.woff2', 'ChironSungHK-c01.woff2', 'ErikasFarbband-lower.woff2', 'ErikasFarbband-Bold-lower.woff2']) {
     const entry = manifest.files.find((f) => f.source === name);
     assert.ok(entry, name);
     assert.match(entry.sha256, /^[0-9a-f]{64}$/, name);
